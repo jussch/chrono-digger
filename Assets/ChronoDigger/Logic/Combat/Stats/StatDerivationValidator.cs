@@ -7,11 +7,11 @@ namespace ChronoDigger.Combat {
         /// found as a path that begins and ends on the same stat (e.g. [A, B, A]), or null.
         /// The cycle may not include <paramref name="start"/> itself.
         /// </summary>
-        public static List<StatDefinition> FindCycle(StatDefinition start) {
-            return Visit(start, new List<StatDefinition>(), new HashSet<StatDefinition>());
+        public static List<TStat> FindCycle<TStat>(TStat start) where TStat : StatDefinition<TStat> {
+            return Visit(start, new List<TStat>(), new HashSet<TStat>());
         }
 
-        private static List<StatDefinition> Visit(StatDefinition stat, List<StatDefinition> path, HashSet<StatDefinition> cleared) {
+        private static List<TStat> Visit<TStat>(TStat stat, List<TStat> path, HashSet<TStat> cleared) where TStat : StatDefinition<TStat> {
             if (stat == null || cleared.Contains(stat)) return null;
 
             int index = path.IndexOf(stat);

@@ -1,21 +1,20 @@
 using System.Collections.Generic;
-using Marple.Core;
 using ChronoDigger.Utils;
 
 namespace ChronoDigger.Combat {
     /// <summary>
     /// Compared by reference, so there must be exactly one instance per stat.
     /// Construct only in <see cref="SampleStatData"/> (later: assets).
+    /// Each subclass is a separate stat domain, so inspector fields typed to one only offer its stats.
     /// </summary>
-    // [CreateAssetMenu(menuName = "Combat/Stat Definition")]
-    public class StatDefinition : DescribableObject {
+    public abstract class StatDefinition<TSelf> : DescribableObject where TSelf : StatDefinition<TSelf> {
         public double DefaultValue;
         public StatCategory Category;
 
         // Odin: [ValidateInput(nameof(HasNoCycle), "Derivations form a cycle")]
-        public List<StatModifier> Derivations = new List<StatModifier>();
+        public List<StatModifier<TSelf>> Derivations = new List<StatModifier<TSelf>>();
 
-        // private bool HasNoCycle(List<StatModifier> _) => StatDerivationValidator.FindCycle(this) == null;
+        // private bool HasNoCycle(List<StatModifier<TSelf>> _) => StatDerivationValidator.FindCycle((TSelf)this) == null;
 
         public override string ToString() => DisplayName;
     }

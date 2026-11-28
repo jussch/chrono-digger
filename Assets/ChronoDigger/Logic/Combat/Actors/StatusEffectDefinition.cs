@@ -6,6 +6,6 @@ namespace ChronoDigger.Combat {
         public int BaseTime = 10;
 
         public bool StacksMultiplyModifiers;
-        public List<StatModifier> StatModifiers;
+        public List<StatModifier<ActorStat>> StatModifiers;
     }
 }

@@ -10,18 +10,25 @@ namespace ChronoDigger.Combat {
         }
 
         /// <exception cref="ArgumentException">The profile lists a null parameter or the same parameter twice.</exception>
-        public ParameterTable(ParameterProfile profile, StatTable statTable) {
+        public ParameterTable(ParameterProfile profile, StatTable<ActorStat> actorStats, StatTable<ItemStat> itemStats) {
             if (profile == null) throw new ArgumentNullException(nameof(profile));
 
             foreach (var entry in profile.Parameters ?? new List<ParameterProfile.Entry>()) {
                 AddEntry(entry.Parameter, entry.BaseValue, profile);
                 ModifiableAmount amount = Get(entry.Parameter);
-                foreach (var statMod in entry.StatModifiers ?? new List<StatModifier>()) {
-                    amount.Add(statMod.Stat, statMod.GetFullModifier(statTable.GetValue(statMod.Stat)).With(statMod.Stat));
-                }
+                AddStatModifiers(amount, entry.ItemStatModifiers, itemStats);
+                AddStatModifiers(amount, entry.ActorStatModifiers, actorStats);
             }
         }
 
         protected override double DefaultValue(ParameterDefinition parameter) => parameter.DefaultValue;
+
+        private static void AddStatModifiers<TStat>(ModifiableAmount amount, List<StatModifier<TStat>> statMods,
+                StatTable<TStat> stats) where TStat : StatDefinition<TStat> {
+            if (statMods == null) return;
+            foreach (var statMod in statMods) {
+                amount.Add(statMod.Stat, statMod.GetFullModifier(stats.GetValue(statMod.Stat)).With(statMod.Stat));
+            }
+        }
     }
 }

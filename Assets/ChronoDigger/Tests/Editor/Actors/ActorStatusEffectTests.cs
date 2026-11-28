@@ -4,8 +4,8 @@ using NUnit.Framework;
 
 namespace ChronoDigger.Tests {
     public class ActorStatusEffectTests {
-        private StatDefinition _armor;
-        private StatDefinition _speed;
+        private ActorStat _armor;
+        private ActorStat _speed;
 
         [SetUp]
         public void SetUp() {
@@ -13,7 +13,7 @@ namespace ChronoDigger.Tests {
             _speed = TestStats.Create("Speed", 4);
         }
 
-        private static Actor CreateActor(StatProfile profile) {
+        private static Actor CreateActor(StatProfile<ActorStat> profile) {
             var actor = new Actor();
             actor.LoadStatTable(profile);
             actor.Initiate();
@@ -146,7 +146,7 @@ namespace ChronoDigger.Tests {
             Assert.AreEqual(1, actor.StatusEffects.Count);
         }
 
-        private static StatusEffectDefinition StackingArmorBuff(StatDefinition stat, int perStack, int maxStacks = 5) {
+        private static StatusEffectDefinition StackingArmorBuff(ActorStat stat, int perStack, int maxStacks = 5) {
             var definition = TestStats.StatusEffect((stat, AmountModifier.Raw(perStack)));
             definition.StacksMultiplyModifiers = true;
             definition.MaxStacks = maxStacks;

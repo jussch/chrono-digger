@@ -10,7 +10,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void GetValue_NotOverridden_ReturnsDefault() {
             var defence = TestStats.Create("Defence", 7);
-            var block = new StatTable(TestStats.Profile());
+            var block = new StatTable<ActorStat>(TestStats.Profile());
 
             Assert.AreEqual((Amount)7, block.GetValue(defence));
         }
@@ -18,7 +18,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void GetValue_Overridden_ReturnsProfileValue() {
             var defence = TestStats.Create("Defence", 7);
-            var block = new StatTable(TestStats.Profile((defence, 12)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((defence, 12)));
 
             Assert.AreEqual((Amount)12, block.GetValue(defence));
         }
@@ -26,7 +26,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void Get_NotOverridden_SeededFromDefault() {
             var defence = TestStats.Create("Defence", 7);
-            var block = new StatTable(TestStats.Profile());
+            var block = new StatTable<ActorStat>(TestStats.Profile());
 
             Assert.AreEqual(7d, block.Get(defence).BaseValue);
         }
@@ -34,7 +34,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void AddingModifierThroughGetAmount_ChangesGet() {
             var defence = TestStats.Create("Defence", 7);
-            var block = new StatTable(TestStats.Profile());
+            var block = new StatTable<ActorStat>(TestStats.Profile());
 
             block.Get(defence).Add(_buff, AmountModifier.Raw(3));
 
@@ -47,7 +47,7 @@ namespace ChronoDigger.Tests {
             var maxMana = TestStats.Create("Max Mana", 20);
             TestStats.Derive(wizardry, maxMana, AmountModifier.Raw(5));
 
-            var block = new StatTable(TestStats.Profile((wizardry, 3)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((wizardry, 3)));
             block.Calculate();
 
             Assert.AreEqual((Amount)35, block.GetValue(maxMana));
@@ -58,7 +58,7 @@ namespace ChronoDigger.Tests {
             var wizardry = TestStats.Create("Wizardry");
             var maxMana = TestStats.Create("Max Mana", 20);
             TestStats.Derive(wizardry, maxMana, AmountModifier.Raw(5));
-            var block = new StatTable(TestStats.Profile((wizardry, 3)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((wizardry, 3)));
             block.Calculate();
             Amount before = block.GetValue(maxMana);
 
@@ -73,7 +73,7 @@ namespace ChronoDigger.Tests {
             var wizardry = TestStats.Create("Wizardry");
             var maxMana = TestStats.Create("Max Mana", 20);
             TestStats.Derive(wizardry, maxMana, AmountModifier.Raw(5));
-            var block = new StatTable(TestStats.Profile((wizardry, 3)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((wizardry, 3)));
 
             block.Get(wizardry).Add(_buff, AmountModifier.Raw(1));
             block.Calculate();
@@ -90,7 +90,7 @@ namespace ChronoDigger.Tests {
             var c = TestStats.Create("C");
             TestStats.Derive(a, b, AmountModifier.Raw(2));
             TestStats.Derive(b, c, AmountModifier.Raw(10));
-            var block = new StatTable(TestStats.Profile((a, 1)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((a, 1)));
             block.Calculate();
 
             Assert.AreEqual((Amount)3, block.GetValue(b));
@@ -104,8 +104,8 @@ namespace ChronoDigger.Tests {
             var c = TestStats.Create("C");
             TestStats.Derive(a, b, AmountModifier.Raw(2));
             TestStats.Derive(b, c, AmountModifier.Raw(10));
-            var forward = new StatTable(TestStats.Profile((a, 1), (b, 1), (c, 0)));
-            var backward = new StatTable(TestStats.Profile((c, 0), (b, 1), (a, 1)));
+            var forward = new StatTable<ActorStat>(TestStats.Profile((a, 1), (b, 1), (c, 0)));
+            var backward = new StatTable<ActorStat>(TestStats.Profile((c, 0), (b, 1), (a, 1)));
 
             forward.Calculate();
             backward.Calculate();
@@ -121,7 +121,7 @@ namespace ChronoDigger.Tests {
             var c = TestStats.Create("C");
             TestStats.Derive(a, b, AmountModifier.Raw(2));
             TestStats.Derive(b, c, AmountModifier.Raw(10));
-            var block = new StatTable(TestStats.Profile((a, 1), (b, 1)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((a, 1), (b, 1)));
             block.Calculate();
             Amount b1 = block.GetValue(b), c1 = block.GetValue(c);
 
@@ -138,7 +138,7 @@ namespace ChronoDigger.Tests {
             var b = TestStats.Create("B");
             TestStats.Derive(a, b, AmountModifier.Raw(1));
             TestStats.Derive(b, a, AmountModifier.Raw(1));
-            var block = new StatTable(TestStats.Profile((a, 2), (b, 3)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((a, 2), (b, 3)));
 
             block.Calculate();
             block.Calculate();
@@ -154,7 +154,7 @@ namespace ChronoDigger.Tests {
             var derivation = TestStats.Derive(wizardry, maxMana, AmountModifier.Raw(5));
             derivation.Fraction = 2;
             wizardry.Derivations[0] = derivation;
-            var block = new StatTable(TestStats.Profile((wizardry, 7)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((wizardry, 7)));
 
             block.Calculate();
 
@@ -167,7 +167,7 @@ namespace ChronoDigger.Tests {
             var maxMana = TestStats.Create("Max Mana");
             var derivation = TestStats.Derive(wizardry, maxMana, AmountModifier.Raw(5));
             AmountModifier original = derivation.Modifier;
-            var block = new StatTable(TestStats.Profile((wizardry, 3)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((wizardry, 3)));
 
             for (int i = 0; i < 100; i++) {
                 block.Get(wizardry).Add(_buff, AmountModifier.Raw(i));
@@ -183,8 +183,8 @@ namespace ChronoDigger.Tests {
             var wizardry = TestStats.Create("Wizardry");
             var maxMana = TestStats.Create("Max Mana");
             TestStats.Derive(wizardry, maxMana, AmountModifier.Raw(5));
-            var strong = new StatTable(TestStats.Profile((wizardry, 10)));
-            var weak = new StatTable(TestStats.Profile((wizardry, 1)));
+            var strong = new StatTable<ActorStat>(TestStats.Profile((wizardry, 10)));
+            var weak = new StatTable<ActorStat>(TestStats.Profile((wizardry, 1)));
             strong.Calculate();
             weak.Calculate();
 
@@ -194,13 +194,13 @@ namespace ChronoDigger.Tests {
 
         [Test]
         public void Constructor_NullStat_Throws() {
-            Assert.Throws<ArgumentException>(() => new StatTable(TestStats.Profile((null, 1))));
+            Assert.Throws<ArgumentException>(() => new StatTable<ActorStat>(TestStats.Profile((null, 1))));
         }
 
         [Test]
         public void Constructor_DuplicateStat_Throws() {
             var defence = TestStats.Create("Defence");
-            Assert.Throws<ArgumentException>(() => new StatTable(TestStats.Profile((defence, 1), (defence, 2))));
+            Assert.Throws<ArgumentException>(() => new StatTable<ActorStat>(TestStats.Profile((defence, 1), (defence, 2))));
         }
 
         [Test]
@@ -209,7 +209,7 @@ namespace ChronoDigger.Tests {
             var b = TestStats.Create("B");
             TestStats.Derive(a, b, AmountModifier.Raw(1));
             TestStats.Derive(b, a, AmountModifier.Raw(1));
-            var block = new StatTable(TestStats.Profile((a, 1)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((a, 1)));
 
             Assert.DoesNotThrow(() => block.Calculate());
         }
@@ -220,7 +220,7 @@ namespace ChronoDigger.Tests {
             var maxMana = TestStats.Create("Max Mana", 20);
             TestStats.Derive(wizardry, maxMana, AmountModifier.Raw(5));
             TestStats.Derive(wizardry, maxMana, AmountModifier.Raw(5));
-            var block = new StatTable(TestStats.Profile((wizardry, 3)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((wizardry, 3)));
 
             block.Calculate();
 

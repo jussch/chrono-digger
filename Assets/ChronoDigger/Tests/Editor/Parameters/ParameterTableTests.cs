@@ -8,7 +8,7 @@ namespace ChronoDigger.Tests {
     public class ParameterTableTests {
         private readonly object _buff = new object();
 
-        private static ParameterTable Table(ParameterProfile profile) => new ParameterTable(profile, new StatTable(TestStats.Profile()));
+        private static ParameterTable Table(ParameterProfile profile) => new ParameterTable(profile, new StatTable<ActorStat>(), new StatTable<ItemStat>());
 
         [Test]
         public void GetValue_NotInProfile_ReturnsDefault() {
@@ -48,16 +48,35 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
-        public void Constructor_StatModifier_MultiplierReadsStat() {
+        public void Constructor_ActorStatModifier_MultiplierReadsActorStat() {
             var speed = TestStats.Parameter("Speed");
             var agility = TestStats.Create("Agility");
             var profile = TestStats.ParameterProfile((speed, 4));
             var entry = profile.Parameters[0];
-            entry.StatModifiers = new List<StatModifier> { new StatModifier { Stat = agility, Modifier = AmountModifier.Raw(2) } };
+            entry.ActorStatModifiers = new List<StatModifier<ActorStat>> {
+                new StatModifier<ActorStat> { Stat = agility, Modifier = AmountModifier.Raw(2) },
+            };
             profile.Parameters[0] = entry;
-            var stats = new StatTable(TestStats.Profile((agility, 3)));
+            var stats = new StatTable<ActorStat>(TestStats.Profile((agility, 3)));
 
-            var block = new ParameterTable(profile, stats);
+            var block = new ParameterTable(profile, stats, new StatTable<ItemStat>());
+
+            Assert.AreEqual((Amount)10, block.GetValue(speed));
+        }
+
+        [Test]
+        public void Constructor_ItemStatModifier_MultiplierReadsItemStat() {
+            var speed = TestStats.Parameter("Speed");
+            var level = TestStats.CreateItem("Level");
+            var profile = TestStats.ParameterProfile((speed, 4));
+            var entry = profile.Parameters[0];
+            entry.ItemStatModifiers = new List<StatModifier<ItemStat>> {
+                new StatModifier<ItemStat> { Stat = level, Modifier = AmountModifier.Raw(3) },
+            };
+            profile.Parameters[0] = entry;
+            var itemStats = new StatTable<ItemStat>(TestStats.ItemProfile((level, 2)));
+
+            var block = new ParameterTable(profile, new StatTable<ActorStat>(), itemStats);
 
             Assert.AreEqual((Amount)10, block.GetValue(speed));
         }

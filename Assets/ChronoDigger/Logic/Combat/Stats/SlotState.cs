@@ -5,9 +5,9 @@ namespace ChronoDigger.Combat {
     public struct SlotState {
         public int Level;
 
-        public StatTable BuildStatTable() {
-            StatTable table = new StatTable();
-            table.Get(Stat.ActionLevel).SetBase(Level);
+        public StatTable<ItemStat> BuildStatTable() {
+            var table = new StatTable<ItemStat>();
+            table.Get(Stat.ItemLevel).SetBase(Level);
             return table; 
         }
     }

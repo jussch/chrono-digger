@@ -8,19 +8,33 @@ namespace ChronoDigger.Tests {
     /// In Unity this becomes ScriptableObject.CreateInstance.
     /// </summary>
     internal static class TestStats {
-        public static StatDefinition Create(string name, double defaultValue = 0)
-            => new StatDefinition { DisplayName = name, DefaultValue = defaultValue };
+        public static ActorStat Create(string name, double defaultValue = 0)
+            => new ActorStat { DisplayName = name, DefaultValue = defaultValue };
 
-        public static StatModifier Derive(StatDefinition source, StatDefinition stat, AmountModifier modifier) {
-            var derivation = new StatModifier { Stat = stat, Modifier = modifier };
+        public static ItemStat CreateItem(string name, double defaultValue = 0)
+            => new ItemStat { DisplayName = name, DefaultValue = defaultValue };
+
+        public static StatModifier<TStat> Derive<TStat>(TStat source, TStat stat, AmountModifier modifier)
+                where TStat : StatDefinition<TStat> {
+            var derivation = new StatModifier<TStat> { Stat = stat, Modifier = modifier };
             source.Derivations.Add(derivation);
             return derivation;
         }
 
-        public static StatProfile Profile(params (StatDefinition stat, double value)[] overrides) {
-            var profile = new StatProfile { Entries = new List<StatEntry>() };
-            foreach (var (stat, value) in overrides)
-                profile.Entries.Add(new StatEntry { Stat = stat, BaseValue = value });
+        public static StatProfile<ActorStat> Profile(params (ActorStat stat, double value)[] overrides)
+            => Profile<ActorStat>(overrides);
+
+        public static StatProfile<ItemStat> ItemProfile(params (ItemStat stat, double value)[] overrides)
+            => Profile<ItemStat>(overrides);
+
+        public static StatModifierProfile<ItemStat, ActorStat> ModifierProfile(
+                params (ActorStat target, StatModifier<ItemStat>[] modifiers)[] entries) {
+            var profile = new StatModifierProfile<ItemStat, ActorStat>();
+            foreach (var (target, modifiers) in entries) {
+                profile.Entries.Add(new StatModifierProfile<ItemStat, ActorStat>.Entry {
+                    Target = target, Modifiers = new List<StatModifier<ItemStat>>(modifiers),
+                });
+            }
             return profile;
         }
 
@@ -34,10 +48,10 @@ namespace ChronoDigger.Tests {
             return profile;
         }
 
-        public static StatusEffectDefinition StatusEffect(params (StatDefinition stat, AmountModifier modifier)[] modifiers) {
-            var definition = new StatusEffectDefinition { StatModifiers = new List<StatModifier>() };
+        public static StatusEffectDefinition StatusEffect(params (ActorStat stat, AmountModifier modifier)[] modifiers) {
+            var definition = new StatusEffectDefinition { StatModifiers = new List<StatModifier<ActorStat>>() };
             foreach (var (stat, modifier) in modifiers)
-                definition.StatModifiers.Add(new StatModifier { Stat = stat, Modifier = modifier });
+                definition.StatModifiers.Add(new StatModifier<ActorStat> { Stat = stat, Modifier = modifier });
             return definition;
         }
 
@@ -47,6 +61,14 @@ namespace ChronoDigger.Tests {
                 DisplayName = "Test Action", Targeting = targeting, Windup = windup, Cooldown = cooldown,
                 Costs = new List<ActionCost>(costs),
             };
+        }
+
+        private static StatProfile<TStat> Profile<TStat>((TStat stat, double value)[] overrides)
+                where TStat : StatDefinition<TStat> {
+            var profile = new StatProfile<TStat> { Entries = new List<StatEntry<TStat>>() };
+            foreach (var (stat, value) in overrides)
+                profile.Entries.Add(new StatEntry<TStat> { Stat = stat, BaseValue = value });
+            return profile;
         }
     }
 }

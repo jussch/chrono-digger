@@ -21,7 +21,7 @@ namespace ChronoDigger.Combat {
 
         public List<StatusEffect> StatusEffects = new List<StatusEffect>();
 
-        public ActorState(StatTable statTable) {
+        public ActorState(StatTable<ActorStat> statTable) {
             Health = statTable.GetValue(Stat.MaxHealth).ToInt();
             Mana = statTable.GetValue(Stat.MaxMana).ToInt();
             HealthRegenCycle = statTable.GetValue(Stat.HealthRegenTime).ToInt();

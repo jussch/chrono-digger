@@ -5,21 +5,21 @@ using ChronoDigger.Utils;
 
 namespace ChronoDigger.Combat {
     /// <summary>Derived stats only update when <see cref="Calculate"/> is called.</summary>
-    public class StatTable : AmountTable<StatDefinition> {
+    public class StatTable<TStat> : AmountTable<TStat> where TStat : StatDefinition<TStat> {
         public StatTable() {
 
         }
 
         /// <exception cref="ArgumentException">The profile lists a null stat or the same stat twice.</exception>
-        public StatTable(StatProfile profile) {
+        public StatTable(StatProfile<TStat> profile) {
             if (profile == null) throw new ArgumentNullException(nameof(profile));
 
-            foreach (var entry in profile.Entries ?? new List<StatEntry>()) {
+            foreach (var entry in profile.Entries ?? new List<StatEntry<TStat>>()) {
                 AddEntry(entry.Stat, entry.BaseValue, profile);
             }
         }
 
-        protected override double DefaultValue(StatDefinition stat) => stat.DefaultValue;
+        protected override double DefaultValue(TStat stat) => stat.DefaultValue;
 
         /// <summary>
         /// Replaces every derivation with one computed from the stats' values without derivations.
@@ -30,7 +30,7 @@ namespace ChronoDigger.Combat {
             RemoveDerivations();
             var snapshot = Snapshot();
 
-            var stats = new List<StatDefinition>(Definitions);
+            var stats = new List<TStat>(Definitions);
             for (int i = 0; i < stats.Count; i++) {
                 var source = stats[i];
                 if (source.Derivations == null) continue;

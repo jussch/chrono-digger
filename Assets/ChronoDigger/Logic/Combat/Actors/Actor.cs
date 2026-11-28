@@ -4,7 +4,7 @@ using Marple.Core;
 
 namespace ChronoDigger.Combat {
     public class Actor {
-        public StatTable Stats { get; private set; }
+        public StatTable<ActorStat> Stats { get; private set; }
         public GridPos Position { get; set; }
         public ActionSet Actions { get; } = new ActionSet();
         /// <summary>Null when idle. Set and cleared only by <see cref="ActionRules"/>.</summary>
@@ -17,8 +17,8 @@ namespace ChronoDigger.Combat {
         public int Block => _state.Block;
         public IReadOnlyList<StatusEffect> StatusEffects => _state.StatusEffects;
 
-        public void LoadStatTable(StatProfile profile) {
-            Stats = new StatTable(profile);
+        public void LoadStatTable(StatProfile<ActorStat> profile) {
+            Stats = new StatTable<ActorStat>(profile);
         }
 
         public void Initiate() {

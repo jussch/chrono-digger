@@ -9,15 +9,15 @@ namespace ChronoDigger.Tests {
 
         [Test]
         public void Snapshot_KeepsRuntimeType() {
-            var block = new StatTable(TestStats.Profile());
+            var block = new StatTable<ActorStat>(TestStats.Profile());
 
-            Assert.IsInstanceOf<StatTable>(block.Snapshot());
+            Assert.IsInstanceOf<StatTable<ActorStat>>(block.Snapshot());
         }
 
         [Test]
         public void Snapshot_ModifiedEntry_BaseIsCalculatedValueWithNoModifiers() {
             var defence = TestStats.Create("Defence", 7);
-            var block = new StatTable(TestStats.Profile());
+            var block = new StatTable<ActorStat>(TestStats.Profile());
             block.Get(defence).Add(_buff, AmountModifier.Raw(3));
 
             var snapshot = block.Snapshot();
@@ -29,7 +29,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void Snapshot_OriginalChangedAfterwards_SnapshotUnchanged() {
             var defence = TestStats.Create("Defence", 7);
-            var block = new StatTable(TestStats.Profile((defence, 7)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((defence, 7)));
             var snapshot = block.Snapshot();
 
             block.Get(defence).Add(_buff, AmountModifier.Raw(3));
@@ -40,7 +40,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void Snapshot_SnapshotChanged_OriginalUnchanged() {
             var defence = TestStats.Create("Defence", 7);
-            var block = new StatTable(TestStats.Profile((defence, 7)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((defence, 7)));
             var snapshot = block.Snapshot();
 
             snapshot.Get(defence).Add(_buff, AmountModifier.Raw(3));
@@ -51,8 +51,8 @@ namespace ChronoDigger.Tests {
         [Test]
         public void Merge_NoConflict_AddsEntryWithModifiers() {
             var attack = TestStats.Create("Attack");
-            var target = new StatTable(TestStats.Profile());
-            var source = new StatTable(TestStats.Profile((attack, 5)));
+            var target = new StatTable<ActorStat>(TestStats.Profile());
+            var source = new StatTable<ActorStat>(TestStats.Profile((attack, 5)));
             source.Get(attack).Add(_buff, AmountModifier.Raw(3));
 
             target.Merge(source, AmountTableConflicts.Throw);
@@ -64,8 +64,8 @@ namespace ChronoDigger.Tests {
         [Test]
         public void Merge_SourceChangedAfterwards_TargetUnchanged() {
             var attack = TestStats.Create("Attack");
-            var target = new StatTable(TestStats.Profile());
-            var source = new StatTable(TestStats.Profile((attack, 5)));
+            var target = new StatTable<ActorStat>(TestStats.Profile());
+            var source = new StatTable<ActorStat>(TestStats.Profile((attack, 5)));
 
             target.Merge(source, AmountTableConflicts.Throw);
             source.Get(attack).Add(_buff, AmountModifier.Raw(3));
@@ -76,8 +76,8 @@ namespace ChronoDigger.Tests {
         [Test]
         public void Merge_ConflictWithThrow_Throws() {
             var attack = TestStats.Create("Attack");
-            var target = new StatTable(TestStats.Profile((attack, 1)));
-            var source = new StatTable(TestStats.Profile((attack, 5)));
+            var target = new StatTable<ActorStat>(TestStats.Profile((attack, 1)));
+            var source = new StatTable<ActorStat>(TestStats.Profile((attack, 5)));
 
             Assert.Throws<System.InvalidOperationException>(() => target.Merge(source, AmountTableConflicts.Throw));
         }
@@ -85,8 +85,8 @@ namespace ChronoDigger.Tests {
         [Test]
         public void Merge_ConflictWithKeepExisting_KeepsExisting() {
             var attack = TestStats.Create("Attack");
-            var target = new StatTable(TestStats.Profile((attack, 1)));
-            var source = new StatTable(TestStats.Profile((attack, 5)));
+            var target = new StatTable<ActorStat>(TestStats.Profile((attack, 1)));
+            var source = new StatTable<ActorStat>(TestStats.Profile((attack, 5)));
 
             target.Merge(source, AmountTableConflicts.KeepExisting);
 
@@ -96,8 +96,8 @@ namespace ChronoDigger.Tests {
         [Test]
         public void Merge_ConflictWithKeepIncoming_KeepsIncoming() {
             var attack = TestStats.Create("Attack");
-            var target = new StatTable(TestStats.Profile((attack, 1)));
-            var source = new StatTable(TestStats.Profile((attack, 5)));
+            var target = new StatTable<ActorStat>(TestStats.Profile((attack, 1)));
+            var source = new StatTable<ActorStat>(TestStats.Profile((attack, 5)));
 
             target.Merge(source, AmountTableConflicts.KeepIncoming);
 
@@ -107,8 +107,8 @@ namespace ChronoDigger.Tests {
         [Test]
         public void Merge_ConflictWithSum_AddsBasesAndModifiers() {
             var attack = TestStats.Create("Attack");
-            var target = new StatTable(TestStats.Profile((attack, 1)));
-            var source = new StatTable(TestStats.Profile((attack, 5)));
+            var target = new StatTable<ActorStat>(TestStats.Profile((attack, 1)));
+            var source = new StatTable<ActorStat>(TestStats.Profile((attack, 5)));
             source.Get(attack).Add(_buff, AmountModifier.Raw(3));
 
             target.Merge(source, AmountTableConflicts.Sum);
@@ -119,9 +119,9 @@ namespace ChronoDigger.Tests {
         [Test]
         public void Merge_CustomResolver_ReceivesDefinition() {
             var attack = TestStats.Create("Attack");
-            var target = new StatTable(TestStats.Profile((attack, 1)));
-            var source = new StatTable(TestStats.Profile((attack, 5)));
-            StatDefinition seen = null;
+            var target = new StatTable<ActorStat>(TestStats.Profile((attack, 1)));
+            var source = new StatTable<ActorStat>(TestStats.Profile((attack, 5)));
+            ActorStat seen = null;
 
             target.Merge(source, (definition, existing, incoming) => {
                 seen = definition;

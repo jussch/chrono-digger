@@ -103,7 +103,6 @@ namespace Marple.Core {
         
         public int ToInt() => GetValue().ToInt();
         public Amount ToAmount() => GetValue();
-
         public Amount AsPercent() => GetValue().AsPercent();
 
         public string AsReadable(string suffix = "") {

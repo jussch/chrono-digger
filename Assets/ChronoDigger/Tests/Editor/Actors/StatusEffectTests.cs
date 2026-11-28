@@ -7,7 +7,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void ApplyToStatTable_RawModifier_ChangesStat() {
             var armor = TestStats.Create("Armor", 10);
-            var block = new StatTable(TestStats.Profile());
+            var block = new StatTable<ActorStat>(TestStats.Profile());
             var effect = new StatusEffect(TestStats.StatusEffect((armor, AmountModifier.Raw(5))));
 
             effect.ApplyToStatTable(block);
@@ -19,7 +19,7 @@ namespace ChronoDigger.Tests {
         public void ApplyToStatTable_SeveralModifiers_ChangesEachStat() {
             var armor = TestStats.Create("Armor", 10);
             var speed = TestStats.Create("Speed", 4);
-            var block = new StatTable(TestStats.Profile());
+            var block = new StatTable<ActorStat>(TestStats.Profile());
             var effect = new StatusEffect(TestStats.StatusEffect(
                 (armor, AmountModifier.Raw(5)),
                 (speed, AmountModifier.Raw(-1))));
@@ -33,7 +33,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void RemoveFromStatTable_AfterApply_RestoresStat() {
             var armor = TestStats.Create("Armor", 10);
-            var block = new StatTable(TestStats.Profile((armor, 20)));
+            var block = new StatTable<ActorStat>(TestStats.Profile((armor, 20)));
             var effect = new StatusEffect(TestStats.StatusEffect((armor, AmountModifier.Raw(5))));
 
             effect.ApplyToStatTable(block);
@@ -45,7 +45,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void ApplyToStatTable_StacksMultiplyModifiers_ScalesByStacks() {
             var armor = TestStats.Create("Armor", 10);
-            var block = new StatTable(TestStats.Profile());
+            var block = new StatTable<ActorStat>(TestStats.Profile());
             var definition = TestStats.StatusEffect((armor, AmountModifier.Raw(5)));
             definition.StacksMultiplyModifiers = true;
             definition.MaxStacks = 5;
@@ -60,7 +60,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void ApplyToStatTable_StacksDoNotMultiplyModifiers_IgnoresStacks() {
             var armor = TestStats.Create("Armor", 10);
-            var block = new StatTable(TestStats.Profile());
+            var block = new StatTable<ActorStat>(TestStats.Profile());
             var definition = TestStats.StatusEffect((armor, AmountModifier.Raw(5)));
             definition.MaxStacks = 5;
             var effect = new StatusEffect(definition);
@@ -74,7 +74,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void ApplyToStatTable_StackingModifier_LeavesDefinitionUnchanged() {
             var armor = TestStats.Create("Armor", 10);
-            var block = new StatTable(TestStats.Profile());
+            var block = new StatTable<ActorStat>(TestStats.Profile());
             var definition = TestStats.StatusEffect((armor, AmountModifier.Raw(5)));
             definition.StacksMultiplyModifiers = true;
             definition.MaxStacks = 5;

@@ -5,10 +5,11 @@ namespace ChronoDigger.Combat {
     /// </summary>
     // [CreateAssetMenu(menuName = "Combat/Core Stats")]
     public class CoreStats /* : ScriptableObject */ {
-        public StatDefinition MaxHealth, HealthRegenTime, HealthRegen, 
-                            MaxMana, ManaRegenTime, ManaRegen, 
-                            Defence, Wizardry, Warrior,
-                            ActionLevel;
+        public ActorStat MaxHealth, HealthRegenTime, HealthRegen,
+                         MaxMana, ManaRegenTime, ManaRegen,
+                         Defence, Wizardry, Warrior;
+
+        public ItemStat ItemLevel;
 
         private static CoreStats _instance;
 
@@ -35,7 +36,7 @@ namespace ChronoDigger.Combat {
             Defence = SampleStatData.Defence,
             Wizardry = SampleStatData.Wizardry,
             Warrior = SampleStatData.Warrior,
-            ActionLevel = SampleStatData.ActionLevel,
+            ItemLevel = SampleStatData.ItemLevel,
         };
     }
 }

@@ -31,7 +31,7 @@ namespace ChronoDigger.Combat {
             TimeLeft = Definition.BaseTime;
         }
 
-        public void ApplyToStatTable(StatTable statTable) {
+        public void ApplyToStatTable(StatTable<ActorStat> statTable) {
             foreach (var statMod in Definition.StatModifiers) {
                 // TODO: These will need descriptors later.
                 if (Definition.StacksMultiplyModifiers) {
@@ -42,7 +42,7 @@ namespace ChronoDigger.Combat {
             }
         }
 
-        public void RemoveFromStatTable(StatTable statTable) {
+        public void RemoveFromStatTable(StatTable<ActorStat> statTable) {
             foreach (var statMod in Definition.StatModifiers) {
                 statMod.RetrieveStatFromTable(statTable).Remove(Definition);
             }

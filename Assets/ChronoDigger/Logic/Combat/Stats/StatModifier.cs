@@ -3,18 +3,18 @@ using Marple.Core;
 
 namespace ChronoDigger.Combat {
     /// <summary>
-    /// "For each point of the owning stat, apply <see cref="modifier"/> to <see cref="stat"/>."
+    /// "For each point of the owning stat, apply <see cref="Modifier"/> to <see cref="Stat"/>."
     /// Shared asset data: runtime code reads it and never changes it.
-    /// <see cref="Stat"> can be the Target Stat or the Source Stat.
+    /// <see cref="Stat"/> can be the Target Stat or the Source Stat.
     /// </summary>
     [Serializable]
-    public struct StatModifier {
-        public StatDefinition Stat;
+    public struct StatModifier<TStat> where TStat : StatDefinition<TStat> {
+        public TStat Stat;
         public AmountModifier Modifier;
         public int Fraction;
         public int MaxMultiplier;
 
-        public ModifiableAmount RetrieveStatFromTable(StatTable statTable) => statTable.Get(Stat);
+        public ModifiableAmount RetrieveStatFromTable(StatTable<TStat> statTable) => statTable.Get(Stat);
         /// <param name="sourceValue">The value of the stat that owns this modifier, which isn't always <see cref="Stat"/>.</param>
         public int GetMultiplier(Amount sourceValue) => ClampMultiplier(sourceValue.ToInt() / ClampFraction());
         /// <param name="sourceValue">The value of the stat that owns this modifier, which isn't always <see cref="Stat"/>.</param>
