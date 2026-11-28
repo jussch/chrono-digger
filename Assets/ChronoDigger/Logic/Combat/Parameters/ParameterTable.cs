@@ -26,8 +26,10 @@ namespace ChronoDigger.Combat {
         private static void AddStatModifiers<TStat>(ModifiableAmount amount, List<StatModifier<TStat>> statMods,
                 StatTable<TStat> stats) where TStat : StatDefinition<TStat> {
             if (statMods == null) return;
-            foreach (var statMod in statMods) {
-                amount.Add(statMod.Stat, statMod.GetFullModifier(stats.GetValue(statMod.Stat)).With(statMod.Stat));
+            for (int i = 0; i < statMods.Count; i++) {
+                var statMod = statMods[i];
+                // Keyed by index too, so two modifiers from the same stat don't replace each other.
+                amount.Add(statMod.Stat, i, statMod.GetFullModifier(stats.GetValue(statMod.Stat)).With(statMod.Stat));
             }
         }
     }

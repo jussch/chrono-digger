@@ -80,5 +80,23 @@ namespace ChronoDigger.Tests {
 
             Assert.AreEqual((Amount)10, block.GetValue(speed));
         }
+
+        [Test]
+        public void Constructor_TwoModifiersFromSameStat_BothApply() {
+            var speed = TestStats.Parameter("Speed");
+            var agility = TestStats.Create("Agility");
+            var profile = TestStats.ParameterProfile((speed, 4));
+            var entry = profile.Parameters[0];
+            entry.ActorStatModifiers = new List<StatModifier<ActorStat>> {
+                new StatModifier<ActorStat> { Stat = agility, Modifier = AmountModifier.Raw(2) },
+                new StatModifier<ActorStat> { Stat = agility, Modifier = AmountModifier.Raw(1) },
+            };
+            profile.Parameters[0] = entry;
+            var stats = new StatTable<ActorStat>(TestStats.Profile((agility, 3)));
+
+            var block = new ParameterTable(profile, stats, new StatTable<ItemStat>());
+
+            Assert.AreEqual((Amount)13, block.GetValue(speed));
+        }
     }
 }

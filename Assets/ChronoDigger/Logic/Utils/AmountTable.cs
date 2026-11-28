@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Marple.Core;
 
 namespace ChronoDigger.Utils {
@@ -7,10 +8,11 @@ namespace ChronoDigger.Utils {
     /// Runtime amounts keyed by definition. A definition with no entry reads as its default;
     /// <see cref="Get"/> creates the entry.
     /// </summary>
-    public abstract class AmountTable<TDefinition> where TDefinition : class {
+    public abstract class AmountTable<TDefinition> : IPassiveObservable where TDefinition : class {
         private Dictionary<TDefinition, ModifiableAmount> _amounts = new Dictionary<TDefinition, ModifiableAmount>();
 
         protected IEnumerable<TDefinition> Definitions => _amounts.Keys;
+        protected IEnumerable<ModifiableAmount> ModifiableAmounts => _amounts.Values;
 
         protected abstract double DefaultValue(TDefinition definition);
 
@@ -73,6 +75,11 @@ namespace ChronoDigger.Utils {
                 throw new ArgumentException($"Profile '{profile}' lists '{definition}' more than once.", nameof(profile));
             }
             _amounts.Add(definition, new ModifiableAmount(baseValue));
+        }
+
+        // IPassiveObservable
+        public int GetObservableId() {
+            return ModifiableAmounts.Aggregate(0, (total, amount) => total + amount.GetObservableId());
         }
 
         /**

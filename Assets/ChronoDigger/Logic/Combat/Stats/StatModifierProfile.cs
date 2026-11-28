@@ -31,5 +31,11 @@ namespace ChronoDigger.Combat {
             public TTarget Target;
             public List<StatModifier<TSource>> Modifiers;
         }
+
+        public static void ApplyAll(StatTable<TTarget> targetTable, IEnumerable<IStatProvider<TSource, TTarget>> sourceProviders) {
+            foreach (var sourceProvider in sourceProviders) {
+                sourceProvider.ProvidedModifiers.Apply(targetTable, sourceProvider.ProviderStats, (IDescribable)sourceProvider);
+            }
+        }
     }
 }
