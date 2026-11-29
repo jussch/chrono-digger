@@ -9,6 +9,7 @@ namespace ChronoDigger.Combat {
         public ActionSet Actions { get; } = new ActionSet();
         /// <summary>Null when idle. Set and cleared only by <see cref="ActionExecutor"/>.</summary>
         public Intent CurrentIntent { get; internal set; }
+        public ActorController Controller { get; private set; }
 
         private ActorState _state;
 
@@ -30,6 +31,11 @@ namespace ChronoDigger.Combat {
 
         public void LoadState(ActorState state) {
             _state = state.Clone();
+        }
+
+        public void LoadController(ActorController controller) {
+            Controller = controller;
+            Controller.Bind(this);
         }
 
         public void Increment(int time) {

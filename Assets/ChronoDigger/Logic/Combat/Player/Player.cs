@@ -10,6 +10,7 @@ namespace ChronoDigger.Combat {
 
         // IActorSource
         public IEnumerable<IActionSource> GetActionSources() => Spells.Cast<IActionSource>().Concat(Equipment);
+        public ActorController CreateController() => new PlayerController();
         public StatTable<ActorStat> CreateStatTable() {
             var statTable = new StatTable<ActorStat>(StartingStats);
             StatModifierProfile<ItemStat, ActorStat>.ApplyAll(statTable, Equipment.Cast<IActorStatProvider>());

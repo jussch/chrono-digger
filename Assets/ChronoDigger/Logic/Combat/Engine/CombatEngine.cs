@@ -11,7 +11,7 @@ namespace ChronoDigger.Combat {
             foreach (var actor in State.Actors) {
                 actor.Increment(1);
                 if (actor.IntentReady) {
-
+                    ActionExecutor.Fire(actor.CurrentIntent, State);
                 }
             }
         }

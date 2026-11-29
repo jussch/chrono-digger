@@ -14,6 +14,7 @@ namespace ChronoDigger.Combat {
         public SlotState GrantedActionState => SlotState;
 
         public IEnumerable<IActionSource> GetActionSources() => new []{ this };
+        public ActorController CreateController() => new EnemyController();
         public StatTable<ActorStat> CreateStatTable() {
             var statTable = new StatTable<ActorStat>(Definition.Stats);
             Definition.StatModifiers.Apply(statTable, SlotState.BuildStatTable(), this);
