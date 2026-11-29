@@ -7,7 +7,7 @@ namespace ChronoDigger.Combat {
 
         public ParameterProfile ParameterProfile = new ParameterProfile();
 
-        public ParameterValue Windup = ParameterValue.Raw(2);   // ticks before firing; 0 fires on the next tick
+        public ParameterValue Windup = ParameterValue.Raw(2);   // ticks before firing; 0 fires instantly, before any tick passes
         public ParameterValue Cooldown = ParameterValue.Raw(0); // ticks after firing before usable again
 
         // [SerializeReference] on the next three in Unity, so subclasses can be picked in the inspector.

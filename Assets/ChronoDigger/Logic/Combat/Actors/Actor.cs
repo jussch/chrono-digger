@@ -18,6 +18,11 @@ namespace ChronoDigger.Combat {
         public int Block => _state.Block;
         public IReadOnlyList<StatusEffect> StatusEffects => _state.StatusEffects;
 
+        public bool IsIntentMissing => CurrentIntent == null;
+        public bool IsIntentReady => CurrentIntent?.IsReady ?? false;
+        public bool IsDead => Health <= 0;
+        public bool IsAlive => Health > 0;
+
         public void LoadStatTable(StatTable<ActorStat> statTable) {
             Stats = statTable;
         }
@@ -43,11 +48,6 @@ namespace ChronoDigger.Combat {
             IncrementActorState(time);
             CurrentIntent?.Increment(time);
         }
-
-        public bool IsIntentMissing => CurrentIntent == null;
-        public bool IsIntentReady => CurrentIntent?.IsReady ?? false;
-        public bool IsDead => Health <= 0;
-        public bool IsAlive => Health > 0;
 
         /**
          * Control
