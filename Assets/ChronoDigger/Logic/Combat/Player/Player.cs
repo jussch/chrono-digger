@@ -2,13 +2,21 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace ChronoDigger.Combat {
-    public class Player {
+    public class Player : IActorSource, IActorStateSource {
+        public StatProfile<ActorStat> StartingStats;
         public List<SpellInstance> Spells;
         public List<EquipmentInstance> Equipment;
+        public ActorState PlayerState;
 
-        public void LoadIntoActor(Actor actor) {
-            actor.Actions.Rebuild(Spells.Cast<IActionSource>().Concat(Equipment));
-            StatModifierProfile<ItemStat, ActorStat>.ApplyAll(actor.Stats, Equipment.Cast<IActorStatProvider>());
+        // IActorSource
+        public IEnumerable<IActionSource> GetActionSources() => Spells.Cast<IActionSource>().Concat(Equipment);
+        public StatTable<ActorStat> CreateStatTable() {
+            var statTable = new StatTable<ActorStat>(StartingStats);
+            StatModifierProfile<ItemStat, ActorStat>.ApplyAll(statTable, Equipment.Cast<IActorStatProvider>());
+            return statTable;
         }
+
+        // IActorStateSurce
+        public ActorState GetActorState() => PlayerState;
     }
 }

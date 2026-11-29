@@ -9,21 +9,25 @@ namespace ChronoDigger.Utils {
     }
 
     [Serializable]
-    public abstract class DefinitionInstance<TDefinition> : DefinitionInstance where TDefinition : DescribableObject {
+    public abstract class DefinitionInstance<TSelf, TDefinition> : DefinitionInstance
+        where TSelf : DefinitionInstance<TSelf, TDefinition>, new()
+        where TDefinition : DescribableObject {
         public IdObjectReference<TDefinition> DefinitionReference;
         
         public TDefinition Definition => DefinitionReference.Reference;
 
-        public DefinitionInstance() {
+        public override string DisplayName => Definition?.DisplayName;
+        public override string Description => Definition?.Description;
 
-        }
-
-        public DefinitionInstance(TDefinition definition) {
+        public void LoadDefinition(TDefinition definition) {
             DefinitionReference = new IdObjectReference<TDefinition>(definition);
             Initialize();
         }
 
-        public override string DisplayName => Definition?.DisplayName;
-        public override string Description => Definition?.Description;
+        public static TSelf Create(TDefinition definition) {
+            var instance = new TSelf();
+            instance.LoadDefinition(definition);
+            return instance;
+        }
     }
 }

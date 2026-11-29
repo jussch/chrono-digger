@@ -4,7 +4,7 @@ using ChronoDigger.Utils;
 
 namespace ChronoDigger.Combat {
     [Serializable]
-    public class EquipmentInstance : DefinitionInstance<EquipmentDefinition>, IActionSource, IActorStatProvider {
+    public class EquipmentInstance : DefinitionInstance<EquipmentInstance, EquipmentDefinition>, IActionSource, IActorStatProvider {
         public SlotState SlotState;
 
         public override void Initialize() {

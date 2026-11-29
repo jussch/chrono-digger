@@ -29,6 +29,16 @@ namespace ChronoDigger.Combat {
             // ...
         }
 
+        public ActorState(ActorState cloneState) {
+            Health = cloneState.Health;
+            Mana = cloneState.Mana;
+            Block = cloneState.Block;
+            Stamina = cloneState.Stamina;
+            HealthRegenCycle = cloneState.HealthRegenCycle;
+            ManaRegenCycle = cloneState.ManaRegenCycle;
+            StatusEffects = new List<StatusEffect>(cloneState.StatusEffects);
+        }
+
         public int GetValue(ActorStateValues stateValue) {
             return stateValue switch {
                 ActorStateValues.Health => Health,
@@ -52,5 +62,7 @@ namespace ChronoDigger.Combat {
         public void ChangeValue(ActorStateValues stateValue, int change) {
             SetValue(stateValue, GetValue(stateValue) + change);
         }
+
+        public ActorState Clone() => new ActorState(this);
     }
 }

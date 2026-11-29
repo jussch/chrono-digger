@@ -28,6 +28,10 @@ namespace ChronoDigger.Combat {
             _state = new ActorState(Stats);
         }
 
+        public void LoadState(ActorState state) {
+            _state = state.Clone();
+        }
+
         public void Increment(int time) {
             IncrementStatusEffects(time);
             IncrementActorState(time);
@@ -143,6 +147,21 @@ namespace ChronoDigger.Combat {
                 statusEffect.Increment(time);
                 if (statusEffect.IsExpired()) RemoveStatusEffect(statusEffect);
             }
+        }
+
+        /**
+         * Statics
+         */
+        public static Actor CreateFrom(IActorSource actorSource) {
+            var actor = new Actor();
+            actor.LoadStatTable(actorSource.CreateStatTable());
+            actor.Actions.Rebuild(actorSource.GetActionSources());
+            if (actorSource is IActorStateSource stateSource) {
+                actor.LoadState(stateSource.GetActorState());
+            } else {
+                actor.InitiateState();
+            }
+            return actor;
         }
     }
 }

@@ -16,7 +16,7 @@ namespace ChronoDigger.Tests {
         private static Actor CreateActor(StatProfile<ActorStat> profile) {
             var actor = new Actor();
             actor.LoadStatTable(profile);
-            actor.Initiate();
+            actor.InitiateState();
             return actor;
         }
 
