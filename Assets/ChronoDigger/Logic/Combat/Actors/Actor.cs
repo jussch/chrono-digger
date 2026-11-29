@@ -44,8 +44,10 @@ namespace ChronoDigger.Combat {
             CurrentIntent?.Increment(time);
         }
 
-        public bool IntentMissing => CurrentIntent == null;
-        public bool IntentReady => CurrentIntent?.IsReady ?? false;
+        public bool IsIntentMissing => CurrentIntent == null;
+        public bool IsIntentReady => CurrentIntent?.IsReady ?? false;
+        public bool IsDead => Health <= 0;
+        public bool IsAlive => Health > 0;
 
         /**
          * Control
@@ -165,6 +167,7 @@ namespace ChronoDigger.Combat {
             var actor = new Actor();
             actor.LoadStatTable(actorSource.CreateStatTable());
             actor.Actions.Rebuild(actorSource.GetActionSources());
+            actor.LoadController(actorSource.CreateController());
             if (actorSource is IActorStateSource stateSource) {
                 actor.LoadState(stateSource.GetActorState());
             } else {
