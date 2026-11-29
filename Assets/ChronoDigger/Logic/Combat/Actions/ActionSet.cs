@@ -26,5 +26,9 @@ namespace ChronoDigger.Combat {
                 }
             }
         }
+
+        public void Rebuild(IActionSource source) {
+            Rebuild(new[] { source });
+        }
     }
 }

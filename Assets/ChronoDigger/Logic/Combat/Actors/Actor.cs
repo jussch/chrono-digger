@@ -17,6 +17,9 @@ namespace ChronoDigger.Combat {
         public int Block => _state.Block;
         public IReadOnlyList<StatusEffect> StatusEffects => _state.StatusEffects;
 
+        public void LoadStatTable(StatTable<ActorStat> statTable) {
+            Stats = statTable;
+        }
         public void LoadStatTable(StatProfile<ActorStat> profile) {
             Stats = new StatTable<ActorStat>(profile);
         }
