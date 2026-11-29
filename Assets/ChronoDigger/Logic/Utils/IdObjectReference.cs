@@ -14,10 +14,22 @@ namespace ChronoDigger.Utils {
     [Serializable]
     public class IdObjectReference<T> : IdObjectReference where T : IdScriptableObject  {
         public T Reference => GetReference();
+        private T _cachedReference;
 
-        public T GetReference() {
+        public IdObjectReference(T idObject) {
+            Id = idObject.Id;
+            _cachedReference = idObject;
+        }
+
+        private T FindReference() {
             var idObj = GetIdScriptableObject();
             return idObj != null ? (T)idObj : null;
+        }
+
+        public T GetReference() {
+            if (_cachedReference != null) return _cachedReference;
+            _cachedReference = FindReference();
+            return _cachedReference;
         }
     }
 }

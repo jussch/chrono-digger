@@ -5,6 +5,10 @@ namespace ChronoDigger.Combat {
     public class EnemyInstance : DefinitionInstance<EnemyDefinition>, IActionSource {
         public SlotState SlotState;
 
+        public override void Initialize() {
+
+        }
+
         // IActionSource
         public IEnumerable<ActionDefinition> GrantedActions => Definition.Actions;
         public SlotState GrantedActionState => SlotState;

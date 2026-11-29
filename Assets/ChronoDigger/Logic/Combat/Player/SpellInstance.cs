@@ -7,6 +7,10 @@ namespace ChronoDigger.Combat {
     public class SpellInstance : DefinitionInstance<SpellDefinition>, IActionSource {
         public SlotState SlotState;
 
+        public override void Initialize() {
+
+        }
+
         // IActionSource
         public IEnumerable<ActionDefinition> GrantedActions => Definition.ProvidedActions.Definitions;
         public SlotState GrantedActionState => SlotState;

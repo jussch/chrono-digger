@@ -24,7 +24,7 @@ namespace ChronoDigger.Combat {
             Stats = new StatTable<ActorStat>(profile);
         }
 
-        public void Initiate() {
+        public void InitiateState() {
             _state = new ActorState(Stats);
         }
 
