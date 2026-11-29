@@ -6,7 +6,7 @@ namespace ChronoDigger.Tests {
         private static ActionContext ContextFor(IActionSource source) {
             var user = new Actor();
             var slot = new ActionSlot(TestStats.Action(new SelfTargeting()), source);
-            return new ActionContext(user, slot, new CombatState(user, new Actor[0]));
+            return new ActionContext(user, slot, new CombatState(new[] { user }, new Actor[0]));
         }
 
         [Test]

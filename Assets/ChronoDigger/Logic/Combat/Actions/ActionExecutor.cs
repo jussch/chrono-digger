@@ -1,7 +1,7 @@
 using System;
 
 namespace ChronoDigger.Combat {
-    public static class ActionRules {
+    public static class ActionExecutor {
         /// <summary>
         /// Checks everything before changing anything: on failure no cost is paid and no intent is set.
         /// On success pays every cost and sets <paramref name="intent"/> as the user's current intent.

@@ -7,7 +7,7 @@ namespace ChronoDigger.Combat {
         public StatTable<ActorStat> Stats { get; private set; }
         public GridPos Position { get; set; }
         public ActionSet Actions { get; } = new ActionSet();
-        /// <summary>Null when idle. Set and cleared only by <see cref="ActionRules"/>.</summary>
+        /// <summary>Null when idle. Set and cleared only by <see cref="ActionExecutor"/>.</summary>
         public Intent CurrentIntent { get; internal set; }
 
         private ActorState _state;
@@ -35,12 +35,15 @@ namespace ChronoDigger.Combat {
         public void Increment(int time) {
             IncrementStatusEffects(time);
             IncrementActorState(time);
+            CurrentIntent?.Increment(time);
         }
+
+        public bool IntentMissing => CurrentIntent == null;
+        public bool IntentReady => CurrentIntent?.IsReady ?? false;
 
         /**
          * Control
-         **/
-
+         */
         public int GetStateValue(ActorStateValues stateValue) => _state.GetValue(stateValue);
         public void SetStateValue(ActorStateValues stateValue, int value) => _state.SetValue(stateValue, value);
         public void ChangeStateValue(ActorStateValues stateValue, int value) => _state.ChangeValue(stateValue, value);

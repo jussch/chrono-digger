@@ -17,6 +17,10 @@ namespace ChronoDigger.Combat {
             TimeRemaining = Math.Max(timeRemaining, 0);
         }
 
+        public void Increment(int time) {
+            Advance(time);
+        }
+
         /// <summary>The only way <see cref="TimeRemaining"/> changes. Clamps at 0.</summary>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="amount"/> is negative.</exception>
         public void Advance(int amount) {

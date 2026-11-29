@@ -1,12 +1,19 @@
-using System.Collections.Generic;
-using System.Linq;
-
 namespace ChronoDigger.Combat {
     public class CombatEngine {
-        public List<Actor> Actors;
+        public CombatState State { get; }
 
         public CombatEngine(CombatEngineParameters parameters) {
-            Actors = parameters.CreateActors().ToList();
+            State = parameters.CreateState();
+        }
+
+        // TODO: Incrementing Actors need to be seperated so each actor is incremented seperately.
+        public void IncrementStep() {
+            foreach (var actor in State.Actors) {
+                actor.Increment(1);
+                if (actor.IntentReady) {
+
+                }
+            }
         }
     }
 }

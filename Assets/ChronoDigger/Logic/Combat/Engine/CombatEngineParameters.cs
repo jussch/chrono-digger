@@ -10,13 +10,9 @@ namespace ChronoDigger.Combat {
             return Enemies.Select(definition => EnemyInstance.Create(definition));
         }
 
-        public IEnumerable<Actor> CreateActors() {
-            var actors = new List<Actor>();
-            
-            actors.AddRange(Players.Select(Actor.CreateFrom));
-            actors.AddRange(GenerateEnemyInstances().Select(Actor.CreateFrom));
+        public IEnumerable<Actor> CreatePlayerActors() => Players.Select(Actor.CreateFrom);
+        public IEnumerable<Actor> CreateEnemyActors() => GenerateEnemyInstances().Select(Actor.CreateFrom);
 
-            return actors;
-        }
+        public CombatState CreateState() => new CombatState(CreatePlayerActors(), CreateEnemyActors());
     }
 }
