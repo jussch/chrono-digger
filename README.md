@@ -2,7 +2,7 @@
 
 ### Commands
 
-Test the game:
+Play the game CLI-version:
 ```bash
 cd Dotnet
 dotnet run --project Cli                                          # pick an encounter from a menu
@@ -12,4 +12,10 @@ Options:
 ```bash
 --action-delay <ms>
 --tick-delay <ms>
+```
+
+Test the game:
+```bash
+cd Dotnet
+dotnet test
 ```
