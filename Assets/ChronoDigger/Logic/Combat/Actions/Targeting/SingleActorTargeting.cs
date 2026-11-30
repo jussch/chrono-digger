@@ -1,7 +1,7 @@
 using System;
 
 namespace ChronoDigger.Combat {
-    /// <summary>One other actor in the combat, within <see cref="Range"/> rows.</summary>
+    /// <summary>One other living actor in the combat, within <see cref="Range"/> rows.</summary>
     [Serializable]
     public class SingleActorTargeting : TargetingRule {
         public int Range;
@@ -10,6 +10,7 @@ namespace ChronoDigger.Combat {
             return selection is ActorSelection actorSelection
                 && actorSelection.Actor != user
                 && state.Contains(actorSelection.Actor)
+                && actorSelection.Actor.IsAlive
                 && GridPos.RowDistance(user.Position, actorSelection.Actor.Position) <= Range;
         }
     }

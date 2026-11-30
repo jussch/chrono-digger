@@ -9,8 +9,13 @@ The mechanical premise is that:
 - (Nearly) Every action takes time. Casting a fireball will literally "cost" 3 time (a windup of 3). During which enemies will use that "spent" time to act against you.
 - An action can have a windup of 0. It resolves instantly, and the player is prompted for another action before any tick resolves. Whether any actions actually use this will be decided while prototyping. This is for the player only: enemies are not expected to have 0-windup actions, and the code treats one as a mistake.
 - Once an action fires, it goes on cooldown before it can be used again.
+    - Cooldowns count down by 1 every tick, whatever the actor is doing (including winding up another action). An action with Cooldown 2 that fires on tick T can be chosen again once tick T+2 has resolved.
 - When time ticks down, every actor is pinged, with priority given to the player. For example, if both a player's fireball and a zombie's claw is going to fire on the next tick, the player's fireball will act first and resolve before the zombie's claw action does. Order among the other actors doesn't matter for now, but it could later.
 - Every actor, enemies included, chooses its next action between ticks, the same way the player does.
+- A dead actor no longer acts. Its pending intent is cancelled the moment it dies (the zombie killed by the fireball never claws), time stops passing for it (no regen, cooldowns or status effects), and it can't be targeted. An action aimed at an actor who dies before it fires fizzles.
+    - Dead actors stay in the combat data, because they'll be lootable later. Whether they stay actors or become objects is undecided.
+    - An idle actor is asked again before every tick, so an enemy with nothing usable stays idle and tries again later.
+    - A player with no usable action (everything on cooldown, unaffordable, or out of range) isn't prompted: they wait automatically and time keeps running until something becomes usable.
 - Combat is played on a 3d grid with the player living outside the grid as a window, peering in.
     - The player is likely a part of the grid in code for simplicity, but the player will not experience themselves as a part of the grid.
     - The player never moves. They are always peering into the room and interacting with it from their stationary place.
@@ -39,7 +44,6 @@ This will be fleshed out as I find words to describe the game.
 
 ## Open Questions
 
-- If an actor dies before its intent fires (e.g. the zombie killed by the fireball), does that intent still fire?
 - Resolution order beyond "player first". It doesn't matter yet, but it could later.
 - Multiplayer is a possibility, not a certainty. The code allows more than one player, but the design assumes one.
 
@@ -48,6 +52,11 @@ This will be fleshed out as I find words to describe the game.
 While the code exists outside of a Unity environment, I consider this project headless. I will want to write a CLI prototype for this combat that has some of these systems slightly simplified to test the non-visual flow.
 
 Most notably, while headless, the 3d grid is hard to represent. So while I don't want to ignore this part of the code, we can also save its full implementation for the Unity integration.
+
+The CLI lives in `Tools/CombatCli/` (run with `dotnet run --project Dotnet/Cli`). Its current simplifications:
+- Enemies stand at fixed rows and never move. Range checks (row distance) still apply.
+- The fight ends when one whole side is dead. Dead actors stay listed, marked `[DEAD]`.
+- Pauses: a short one after each action resolves and a longer one between ticks that don't need player input. Both can be tuned with `--action-delay` and `--tick-delay`, and both are off when input is piped.
 
 ## Looking forward
 

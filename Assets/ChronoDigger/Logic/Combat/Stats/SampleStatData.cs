@@ -57,6 +57,25 @@ namespace ChronoDigger.Combat {
             DisplayName = "Fire", ResistanceStat = FireResistance,
         };
 
+        public static readonly StatProfile<ActorStat> Player = new StatProfile<ActorStat> {
+            Entries = new List<StatEntry<ActorStat>> {
+                new StatEntry<ActorStat> { Stat = MaxHealth, BaseValue = 60 },
+                new StatEntry<ActorStat> { Stat = Wizardry, BaseValue = 2 },
+            },
+        };
+
+        public static readonly StatProfile<ActorStat> Goblin = new StatProfile<ActorStat> {
+            Entries = new List<StatEntry<ActorStat>> {
+                new StatEntry<ActorStat> { Stat = MaxHealth, BaseValue = 20 },
+            },
+        };
+
+        public static readonly StatProfile<ActorStat> Zombie = new StatProfile<ActorStat> {
+            Entries = new List<StatEntry<ActorStat>> {
+                new StatEntry<ActorStat> { Stat = MaxHealth, BaseValue = 35 },
+            },
+        };
+
         public static readonly StatProfile<ActorStat> GoblinShaman = new StatProfile<ActorStat> {
             Entries = new List<StatEntry<ActorStat>> {
                 new StatEntry<ActorStat> { Stat = MaxHealth, BaseValue = 30 },

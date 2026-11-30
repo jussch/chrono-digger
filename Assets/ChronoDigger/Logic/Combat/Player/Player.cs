@@ -3,9 +3,12 @@ using System.Linq;
 
 namespace ChronoDigger.Combat {
     public class Player : IActorSource, IActorStateSource {
+        // [field: SerializeField]: an auto-property because IActorSource needs a property.
+        public string DisplayName { get; set; }
         public StatProfile<ActorStat> StartingStats;
         public List<SpellInstance> Spells;
         public List<EquipmentInstance> Equipment;
+        /// <summary>Null starts the fight from full stats.</summary>
         public ActorState PlayerState;
 
         // IActorSource

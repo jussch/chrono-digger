@@ -3,10 +3,10 @@ using Marple.Core;
 
 namespace ChronoDigger.Combat {
     [Serializable]
-    public abstract class DamageEffect : ActionEffect {
+    public class DamageEffect : ActionEffect {
         public ParameterValue Value;
-        public ParameterValue Repeats;
-        public DamageDescriptor DamageDescriptor;
+        public ParameterValue Repeats = ParameterValue.Raw(1);
+        public DamageDescriptor DamageDescriptor = new DamageDescriptor();
 
         public override void Apply(ActionContext context, Actor target) {
             Amount damage = Value.GetValue(context);

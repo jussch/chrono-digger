@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ChronoDigger.Combat;
+
+namespace ChronoDigger.Cli {
+    public static class Program {
+        private static readonly Dictionary<string, Func<int?, CombatEngineParameters>> Encounters =
+            new Dictionary<string, Func<int?, CombatEngineParameters>>(StringComparer.OrdinalIgnoreCase) {
+                { "GoblinPair", SampleEncounterData.GoblinPair },
+                { "ZombieAndShaman", SampleEncounterData.ZombieAndShaman },
+            };
+
+        private const string Usage =
+            "Usage: ChronoDigger.Cli [--encounter <name>] [--seed <n>] [--max-ticks <n>]\n" +
+            "                        [--action-delay <ms>] [--tick-delay <ms>]\n" +
+            "Without --encounter you choose from a menu. Reusing a seed replays the same enemy choices.\n" +
+            "Delays default to 350ms per action and 800ms between ticks, or 0 when input is piped.";
+
+        public static int Main(string[] args) {
+            string encounterName = null;
+            int? seed = null;
+            int maxTicks = 1000;
+            int? actionDelay = null;
+            int? tickDelay = null;
+
+            for (int i = 0; i < args.Length; i++) {
+                string value = i + 1 < args.Length ? args[i + 1] : null;
+                switch (args[i]) {
+                    case "--encounter" when value != null:
+                        encounterName = value; i++; break;
+                    case "--seed" when int.TryParse(value, out int parsedSeed):
+                        seed = parsedSeed; i++; break;
+                    case "--max-ticks" when int.TryParse(value, out int parsedTicks) && parsedTicks > 0:
+                        maxTicks = parsedTicks; i++; break;
+                    case "--action-delay" when int.TryParse(value, out int parsedActionDelay) && parsedActionDelay >= 0:
+                        actionDelay = parsedActionDelay; i++; break;
+                    case "--tick-delay" when int.TryParse(value, out int parsedTickDelay) && parsedTickDelay >= 0:
+                        tickDelay = parsedTickDelay; i++; break;
+                    case "-h":
+                    case "--help":
+                        Console.WriteLine(Usage);
+                        return 0;
+                    default:
+                        Console.Error.WriteLine($"Unknown or incomplete argument: {args[i]}\n{Usage}");
+                        return 1;
+                }
+            }
+
+            bool echoInput = Console.IsInputRedirected;
+            if (encounterName == null) {
+                encounterName = ChooseEncounter(echoInput);
+                if (encounterName == null) return 0;
+            }
+            if (!Encounters.TryGetValue(encounterName, out var createEncounter)) {
+                Console.Error.WriteLine($"Unknown encounter '{encounterName}'. Choose from: {string.Join(", ", Encounters.Keys)}");
+                return 1;
+            }
+
+            int actualSeed = seed ?? new Random().Next();
+            Console.WriteLine($"Encounter: {encounterName}  Seed: {actualSeed}");
+            var engine = new CombatEngine(createEncounter(actualSeed));
+            int defaultActionDelay = echoInput ? 0 : 350;
+            int defaultTickDelay = echoInput ? 0 : 800;
+            new CombatSession(engine, Console.In, Console.Out, echoInput, maxTicks,
+                actionDelay ?? defaultActionDelay, tickDelay ?? defaultTickDelay).Run();
+            return 0;
+        }
+
+        private static string ChooseEncounter(bool echoInput) {
+            var names = Encounters.Keys.ToList();
+            while (true) {
+                Console.WriteLine("Choose an encounter:");
+                for (int i = 0; i < names.Count; i++) {
+                    Console.WriteLine($"  {i + 1}) {names[i]}");
+                }
+                Console.Write("> ");
+                string line = Console.ReadLine();
+                if (line == null || line.Trim() == "q") return null;
+                if (echoInput) Console.WriteLine(line.Trim());
+                if (int.TryParse(line, out int number) && number >= 1 && number <= names.Count) return names[number - 1];
+            }
+        }
+    }
+}

@@ -1,0 +1,129 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using ChronoDigger.Combat;
+
+namespace ChronoDigger.Cli {
+    /// <summary>Asks a player for an action and a target, then declares it.</summary>
+    public class PlayerPrompt {
+        private readonly CombatState _state;
+        private readonly TextReader _in;
+        private readonly TextWriter _out;
+        private readonly bool _echoInput;
+
+        /// <param name="echoInput">Print each line read, so piped input shows up in the output.</param>
+        public PlayerPrompt(CombatState state, TextReader input, TextWriter output, bool echoInput) {
+            _state = state;
+            _in = input;
+            _out = output;
+            _echoInput = echoInput;
+        }
+
+        /// <summary>Loops until an intent is declared. Returns false when the user quits or input ends.</summary>
+        public bool Choose(Actor player) {
+            while (true) {
+                var slots = player.Actions.Slots;
+                _out.WriteLine();
+                _out.WriteLine($"{ActorLabel.For(player, _state)}, choose an action:");
+                for (int i = 0; i < slots.Count; i++) {
+                    _out.WriteLine($"  {i + 1}) {DescribeSlot(player, slots[i])}");
+                }
+
+                string line = ReadLine("> ");
+                if (line == null || line == "q") return false;
+                if (line == "?" || line == "h") {
+                    PrintHelp();
+                    continue;
+                }
+                if (!TryParseChoice(line, slots.Count, out int index)) {
+                    _out.WriteLine("Enter an action number, '?' for help or 'q' to quit.");
+                    continue;
+                }
+
+                var slot = slots[index];
+                if (!ActionExecutor.CanDeclare(player, slot, _state)) {
+                    _out.WriteLine($"Can't use {slot.Definition.DisplayName} {Status(player, slot)}.");
+                    continue;
+                }
+                var target = ChooseTarget(player, slot, out bool quit);
+                if (quit) return false;
+                if (target == null) continue;
+
+                var result = ActionExecutor.TryDeclare(player, slot, new ActorSelection(target), _state, out _);
+                if (result == DeclareResult.Success) return true;
+                _out.WriteLine($"Can't use {slot.Definition.DisplayName}: {result}.");
+            }
+        }
+
+        /// <summary>Null means go back to the action list.</summary>
+        private Actor ChooseTarget(Actor player, ActionSlot slot, out bool quit) {
+            quit = false;
+            var targets = ActionExecutor.ValidActorTargets(player, slot, _state).ToList();
+            if (targets.Count == 1) return targets[0];
+
+            while (true) {
+                _out.WriteLine("Choose a target ('b' to go back):");
+                for (int i = 0; i < targets.Count; i++) {
+                    var target = targets[i];
+                    _out.WriteLine($"  {i + 1}) {ActorLabel.For(target, _state)}  row {target.Position.Row}, {target.Health} HP");
+                }
+
+                string line = ReadLine("> ");
+                if (line == null || line == "q") {
+                    quit = true;
+                    return null;
+                }
+                if (line == "b") return null;
+                if (TryParseChoice(line, targets.Count, out int index)) return targets[index];
+                _out.WriteLine("Enter a target number.");
+            }
+        }
+
+        private string DescribeSlot(Actor player, ActionSlot slot) {
+            var definition = slot.Definition;
+            var parameters = new ActionContext(player, slot, _state).Parameters;
+            var details = new List<string> {
+                $"windup {definition.Windup.GetValue(parameters).ToInt()}",
+                $"cooldown {definition.Cooldown.GetValue(parameters).ToInt()}",
+            };
+            foreach (var cost in definition.Costs) {
+                if (cost is ActorStateCost stateCost) {
+                    details.Add($"{stateCost.Cost.GetValue(parameters).ToInt()} {stateCost.StateValueType}");
+                }
+            }
+            return $"{definition.DisplayName,-22} ({string.Join(", ", details)})  {Status(player, slot)}";
+        }
+
+        private string Status(Actor player, ActionSlot slot) {
+            if (!slot.IsReady) return $"[cooling down: {slot.CooldownRemaining}]";
+            if (!ActionExecutor.ValidActorTargets(player, slot, _state).Any()) return "[no target in range]";
+            if (!ActionExecutor.CanDeclare(player, slot, _state)) return "[can't pay]";
+            return "";
+        }
+
+        private void PrintHelp() {
+            _out.WriteLine("Pick an action by number. If it has several valid targets you'll pick one next.");
+            _out.WriteLine("Time runs until you need to choose again. With nothing usable, you wait automatically.");
+            _out.WriteLine("'q' quits.");
+        }
+
+        private string ReadLine(string prompt) {
+            _out.Write(prompt);
+            string line = _in.ReadLine();
+            if (line == null) {
+                _out.WriteLine();
+                return null;
+            }
+            line = line.Trim().ToLowerInvariant();
+            if (_echoInput) _out.WriteLine(line);
+            return line;
+        }
+
+        private static bool TryParseChoice(string line, int count, out int index) {
+            index = -1;
+            if (!int.TryParse(line, out int number) || number < 1 || number > count) return false;
+            index = number - 1;
+            return true;
+        }
+    }
+}

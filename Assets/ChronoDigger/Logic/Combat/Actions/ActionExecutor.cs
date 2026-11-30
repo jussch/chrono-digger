@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace ChronoDigger.Combat {
     public static class ActionExecutor {
@@ -8,25 +10,34 @@ namespace ChronoDigger.Combat {
         /// </summary>
         public static DeclareResult TryDeclare(Actor user, ActionSlot slot, TargetSelection targets, CombatState state, out Intent intent) {
             intent = null;
-            var definition = slot.Definition;
+            var result = Check(user, slot, targets, state, out var context);
+            if (result != DeclareResult.Success) return result;
 
-            if (user.CurrentIntent != null) return DeclareResult.AlreadyHasIntent;
-            if (!slot.IsReady) return DeclareResult.OnCooldown;
-            if (definition.Targeting == null || targets == null || !definition.Targeting.IsValid(user, targets, state)) {
-                return DeclareResult.InvalidTarget;
-            }
-
-            var context = new ActionContext(user, slot, state);
-            foreach (var cost in definition.Costs) {
-                if (!cost.CanPay(context)) return DeclareResult.CannotPay;
-            }
-            foreach (var cost in definition.Costs) {
+            foreach (var cost in slot.Definition.Costs) {
                 cost.Pay(context);
             }
 
-            intent = new Intent(user, slot, targets, definition.Windup.GetValue(context).ToInt());
+            intent = new Intent(user, slot, targets, slot.Definition.Windup.GetValue(context).ToInt());
             user.CurrentIntent = intent;
             return DeclareResult.Success;
+        }
+
+        /// <summary>Actors that <paramref name="slot"/>'s targeting rule accepts as a single target right now.</summary>
+        public static IEnumerable<Actor> ValidActorTargets(Actor user, ActionSlot slot, CombatState state) {
+            var targeting = slot.Definition.Targeting;
+            if (targeting == null) return Enumerable.Empty<Actor>();
+            return state.Actors.Where(actor => targeting.IsValid(user, new ActorSelection(actor), state)).ToList();
+        }
+
+        /// <summary>Whether <see cref="TryDeclare"/> would succeed against at least one actor target.</summary>
+        public static bool CanDeclare(Actor user, ActionSlot slot, CombatState state) {
+            var target = ValidActorTargets(user, slot, state).FirstOrDefault();
+            if (target == null) return false;
+            return Check(user, slot, new ActorSelection(target), state, out _) == DeclareResult.Success;
+        }
+
+        public static bool CanDeclareAny(Actor user, CombatState state) {
+            return user.Actions.Slots.Any(slot => CanDeclare(user, slot, state));
         }
 
         /// <summary>
@@ -47,6 +58,24 @@ namespace ChronoDigger.Combat {
 
             intent.Slot.StartCooldown(context);
             if (intent.Owner.CurrentIntent == intent) intent.Owner.CurrentIntent = null;
+        }
+
+        private static DeclareResult Check(Actor user, ActionSlot slot, TargetSelection targets, CombatState state, out ActionContext context) {
+            context = null;
+            var definition = slot.Definition;
+
+            if (user.IsDead) return DeclareResult.UserDead;
+            if (user.CurrentIntent != null) return DeclareResult.AlreadyHasIntent;
+            if (!slot.IsReady) return DeclareResult.OnCooldown;
+            if (definition.Targeting == null || targets == null || !definition.Targeting.IsValid(user, targets, state)) {
+                return DeclareResult.InvalidTarget;
+            }
+
+            context = new ActionContext(user, slot, state);
+            foreach (var cost in definition.Costs) {
+                if (!cost.CanPay(context)) return DeclareResult.CannotPay;
+            }
+            return DeclareResult.Success;
         }
     }
 }

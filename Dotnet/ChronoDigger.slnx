@@ -2,6 +2,9 @@
   <Folder Name="/Logic/">
     <Project Path="Logic/ChronoDigger.Logic.csproj" />
   </Folder>
+  <Folder Name="/Cli/">
+    <Project Path="Cli/ChronoDigger.Cli.csproj" />
+  </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/ChronoDigger.Logic.Tests.csproj" />
   </Folder>

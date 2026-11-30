@@ -8,6 +8,7 @@ A C# game that will eventually be a Unity project (Unity 6, Odin Inspector). **F
 cd Dotnet
 dotnet test ChronoDigger.slnx         # game logic + Marple.Core tests
 dotnet watch test --project Tests     # rerun game tests on change
+dotnet run --project Cli -- --seed 1  # play combat headless (see --help)
 ```
 
 Run the tests after every change. Marple.Core can also be tested on its own from `Packages/com.marple.core/Dotnet~/`.
@@ -18,6 +19,7 @@ Run the tests after every change. Marple.Core can also be tested on its own from
 - `Assets/ChronoDigger/Tests/Editor/`: NUnit tests (namespace `ChronoDigger.Tests`).
 - `Packages/com.marple.core/`: **Marple.Core**, a reusable library embedded as a **git subtree**. `Runtime/` holds `Amount`, `ModifiableAmount`, `AmountModifier`, `PassiveObservable`, `IDescribable`, and more.
 - `Dotnet/`, `Packages/com.marple.core/Dotnet~/`: `.csproj` files that glob the `.cs` files above (`EnableDefaultCompileItems=false`). Don't put source files here. New files under `Assets/` or `Runtime/` are picked up automatically.
+- `Tools/`: headless tools such as `Tools/CombatCli/` (the combat REPL, namespace `ChronoDigger.Cli`). Unity never imports this folder. Their `.csproj` files go in `Dotnet/`, like the others.
 - `docs/design/`: design docs. Read the relevant one before working on a system.
   - `combat-design.md`: how combat is meant to work (time ticks, intents, resolution order, grid). This is the source of truth for `CombatEngine` and the rest of `ChronoDigger.Combat`. If the code and the doc disagree, or the doc doesn't cover a case, point it out and ask. Don't guess, and don't quietly pick one.
 - `docs/implementation/`: temporary, task-sized prompts and specs for architecting or building a system. Treat one as the brief for the task it describes, not as lasting truth. If an implementation doc and a design doc disagree, the design doc wins, so point out the conflict. Anything that needs to stay consistent or be referenced repeatedly belongs in `docs/design/`.

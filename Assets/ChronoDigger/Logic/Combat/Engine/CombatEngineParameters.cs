@@ -3,16 +3,26 @@ using System.Linq;
 
 namespace ChronoDigger.Combat {
     public class CombatEngineParameters {
+        /// <summary>Where every player stands: outside the grid, one row in front of row 0.</summary>
+        public static readonly GridPos PlayerPosition = new GridPos(0, 0, -1);
+
         public List<Player> Players;
-        public List<EnemyDefinition> Enemies;
+        public List<EnemyPlacement> Enemies;
+        /// <summary>Seeds the combat's random choices. Null picks a random seed.</summary>
+        public int? Seed;
 
-        public IEnumerable<EnemyInstance> GenerateEnemyInstances() {
-            return Enemies.Select(definition => EnemyInstance.Create(definition));
-        }
+        public IEnumerable<Actor> CreatePlayerActors() => Players.Select(player => {
+            var actor = Actor.CreateFrom(player);
+            actor.Position = PlayerPosition;
+            return actor;
+        });
 
-        public IEnumerable<Actor> CreatePlayerActors() => Players.Select(Actor.CreateFrom);
-        public IEnumerable<Actor> CreateEnemyActors() => GenerateEnemyInstances().Select(Actor.CreateFrom);
+        public IEnumerable<Actor> CreateEnemyActors() => Enemies.Select(placement => {
+            var actor = Actor.CreateFrom(EnemyInstance.Create(placement.Enemy));
+            actor.Position = placement.Position;
+            return actor;
+        });
 
-        public CombatState CreateState() => new CombatState(CreatePlayerActors(), CreateEnemyActors());
+        public CombatState CreateState() => new CombatState(CreatePlayerActors(), CreateEnemyActors(), Seed);
     }
 }

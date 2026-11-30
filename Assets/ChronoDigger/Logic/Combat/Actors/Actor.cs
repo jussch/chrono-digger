@@ -4,6 +4,7 @@ using Marple.Core;
 
 namespace ChronoDigger.Combat {
     public class Actor {
+        public string DisplayName { get; private set; }
         public StatTable<ActorStat> Stats { get; private set; }
         public GridPos Position { get; set; }
         public ActionSet Actions { get; } = new ActionSet();
@@ -46,6 +47,9 @@ namespace ChronoDigger.Combat {
         public void Increment(int time) {
             IncrementStatusEffects(time);
             IncrementActorState(time);
+            foreach (var slot in Actions.Slots) {
+                slot.AdvanceCooldown(time);
+            }
             CurrentIntent?.Increment(time);
         }
 
@@ -61,9 +65,11 @@ namespace ChronoDigger.Combat {
             _state.Health = Math.Min(_state.Health + health, Stats.GetValue(Stat.MaxHealth).ToInt());
         }
 
+        /// <summary>Dropping to 0 kills the actor and cancels its intent: the dead don't act.</summary>
         public void LoseHealth(int health) {
             if (health <= 0) return;
             _state.Health = Math.Max(_state.Health - health, 0);
+            if (IsDead) CurrentIntent = null;
         }
 
         public void GainMana(int mana) {
@@ -164,12 +170,13 @@ namespace ChronoDigger.Combat {
          * Statics
          */
         public static Actor CreateFrom(IActorSource actorSource) {
-            var actor = new Actor();
+            var actor = new Actor { DisplayName = actorSource.DisplayName };
             actor.LoadStatTable(actorSource.CreateStatTable());
             actor.Actions.Rebuild(actorSource.GetActionSources());
             actor.LoadController(actorSource.CreateController());
-            if (actorSource is IActorStateSource stateSource) {
-                actor.LoadState(stateSource.GetActorState());
+            var state = actorSource is IActorStateSource stateSource ? stateSource.GetActorState() : null;
+            if (state != null) {
+                actor.LoadState(state);
             } else {
                 actor.InitiateState();
             }
