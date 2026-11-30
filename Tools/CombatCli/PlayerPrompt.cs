@@ -81,8 +81,10 @@ namespace ChronoDigger.Cli {
 
         private string DescribeSlot(Actor player, ActionSlot slot) {
             var definition = slot.Definition;
-            var parameters = new ActionContext(player, slot, _state).Parameters;
+            var context = new ActionContext(player, slot, _state);
+            var parameters = context.Parameters;
             var details = new List<string> {
+                $"{slot.GetEffectDescription(context)}",
                 $"{IntentText.Pips(definition.Windup.GetValue(parameters).ToInt())}",
                 $"{definition.Cooldown.GetValue(parameters).ToInt()} CD",
             };

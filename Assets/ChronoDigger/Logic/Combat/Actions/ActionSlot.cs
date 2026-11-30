@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using ChronoDigger.Utils;
 
 namespace ChronoDigger.Combat {
@@ -20,6 +21,10 @@ namespace ChronoDigger.Combat {
         public void StartCooldown(ActionContext context) => StartCooldown(context.Parameters);
         public void StartCooldown(ParameterTable table) {
             CooldownRemaining = Definition.Cooldown.GetValue(table).ToInt();
+        }
+
+        public string GetEffectDescription(ActionContext context) {
+            return string.Join("; ", Definition.Effects.Select(eff => eff.GetEffectText(context)));
         }
 
         /// <summary>Clamps at 0.</summary>

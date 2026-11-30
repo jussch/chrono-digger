@@ -1,7 +1,8 @@
 using System.Collections.Generic;
+using ChronoDigger.Utils;
 
 namespace ChronoDigger.Combat {
-    public class StatusEffectDefinition /*: ScriptableObject */ {
+    public class StatusEffectDefinition /*: ScriptableObject */ : DescribableObject {
         public int MaxStacks = 0;
         public int BaseTime = 10;
 

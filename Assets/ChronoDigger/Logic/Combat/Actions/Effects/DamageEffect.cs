@@ -16,6 +16,12 @@ namespace ChronoDigger.Combat {
             }
         }
 
+        public override string GetEffectText(ActionContext context) {
+            int damage = Value.GetValue(context).ToInt();
+            int repeats = ClampRepeats(Repeats.GetValue(context));
+            return repeats <= 1 ? $"{damage} Damage" : $"{damage}x{repeats} Damage";
+        }
+
         private static int ClampRepeats(Amount repeats) => Math.Max(1, repeats.ToInt());
     }
 }
