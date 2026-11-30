@@ -7,7 +7,7 @@ namespace ChronoDigger.Combat {
             DisplayName = "Goblin",
             Stats = SampleStatData.Goblin,
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>(),
-            Actions = new List<ActionDefinition> { SampleActionData.GoblinStab },
+            Actions = new List<ActionDefinition> { SampleActionData.GoblinStab, SampleActionData.GoblinRansack },
         };
 
         public static readonly EnemyDefinition Zombie = new EnemyDefinition {

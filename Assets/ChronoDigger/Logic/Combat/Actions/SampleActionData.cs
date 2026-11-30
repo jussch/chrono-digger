@@ -16,15 +16,15 @@ namespace ChronoDigger.Combat {
         public static readonly ActionDefinition CastFireball = new ActionDefinition {
             DisplayName = "Cast Fireball", Windup = 3, Cooldown = 0,
             Targeting = new SingleActorTargeting { Range = 3 },
-            Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 4 } },
-            Effects = { new DamageEffect { Value = 8, DamageDescriptor = new DamageDescriptor { Type = SampleStatData.Fire } } },
+            Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 3 } },
+            Effects = { new DamageEffect { Value = 10, DamageDescriptor = new DamageDescriptor { Type = SampleStatData.Fire } } },
         };
 
         public static readonly ActionDefinition CastIceBlast = new ActionDefinition {
             DisplayName = "Cast Iceball", Windup = 4, Cooldown = 8,
             Targeting = new SingleActorTargeting { Range = 3 },
             Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 8 } },
-            Effects = { new DamageEffect { Value = 15, DamageDescriptor = new DamageDescriptor { Type = SampleStatData.Fire } } },
+            Effects = { new DamageEffect { Value = 20, DamageDescriptor = new DamageDescriptor { Type = SampleStatData.Fire } } },
         };
 
         public static readonly ActionDefinition DrinkHealingPotion = new ActionDefinition {
@@ -37,6 +37,12 @@ namespace ChronoDigger.Combat {
             DisplayName = "Goblin Stab", Windup = 2, Cooldown = 0,
             Targeting = new SingleActorTargeting { Range = 1 },
             Effects = { new DamageEffect { Value = 4 } },
+        };
+
+        public static readonly ActionDefinition GoblinRansack = new ActionDefinition {
+            DisplayName = "Goblin Ransack", Windup = 5, Cooldown = 0,
+            Targeting = new SingleActorTargeting { Range = 1 },
+            Effects = { new DamageEffect { Value = 3, Repeats = 4} },
         };
 
         public static readonly ActionDefinition ZombieClaw = new ActionDefinition {
