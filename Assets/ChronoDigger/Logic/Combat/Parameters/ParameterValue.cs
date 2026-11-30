@@ -33,7 +33,12 @@ namespace ChronoDigger.Combat {
         /**
          * Statics
          **/
-        public static ParameterValue Raw(double rawValue) => new ParameterValue() { Mode = ParameterMode.Value, Value = rawValue };
+        public static ParameterValue Raw(double rawValue) => new ParameterValue() 
+            { Mode = ParameterMode.Value, Value = rawValue };
+        public static ParameterValue From(ParameterDefinition definition) => new ParameterValue()
+            { Mode = ParameterMode.Parameter, Parameter = definition };
+        
         public static implicit operator ParameterValue(double rawValue) => Raw(rawValue);
+        public static implicit operator ParameterValue(ParameterDefinition definition) => From(definition);
     }
 }

@@ -1,6 +1,14 @@
 namespace ChronoDigger.Combat {
     /// <summary>Stand-in for action assets. The only place that constructs action definitions.</summary>
     public static class SampleActionData {
+        /**
+         * Parameters
+         */
+        public static readonly ParameterDefinition DamageParam = new ParameterDefinition();
+
+        /**
+         * Actions
+         */
         public static readonly ActionDefinition SwingSword = new ActionDefinition {
             DisplayName = "Swing Sword", Windup = 2, Cooldown = 0,
             Targeting = new SingleActorTargeting { Range = 1 },
@@ -16,15 +24,16 @@ namespace ChronoDigger.Combat {
         public static readonly ActionDefinition CastFireball = new ActionDefinition {
             DisplayName = "Cast Fireball", Windup = 3, Cooldown = 0,
             Targeting = new SingleActorTargeting { Range = 3 },
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 10, 2),
             Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 3 } },
-            Effects = { new DamageEffect { Value = 10, DamageDescriptor = new DamageDescriptor { Type = SampleStatData.Fire } } },
+            Effects = { new DamageEffect { Value = DamageParam, DamageDescriptor = SampleStatData.Fire } },
         };
 
         public static readonly ActionDefinition CastIceBlast = new ActionDefinition {
-            DisplayName = "Cast Iceball", Windup = 4, Cooldown = 8,
+            DisplayName = "Cast Ice Blast", Windup = 4, Cooldown = 8,
             Targeting = new SingleActorTargeting { Range = 3 },
             Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 8 } },
-            Effects = { new DamageEffect { Value = 20, DamageDescriptor = new DamageDescriptor { Type = SampleStatData.Fire } } },
+            Effects = { new DamageEffect { Value = 20, DamageDescriptor = SampleStatData.Fire } },
         };
 
         public static readonly ActionDefinition DrinkHealingPotion = new ActionDefinition {
@@ -33,6 +42,9 @@ namespace ChronoDigger.Combat {
             Costs = { new ConsumeSourceCost { Amount = 1 } },
         };
 
+        /**
+         * Enemies
+         */
         public static readonly ActionDefinition GoblinStab = new ActionDefinition {
             DisplayName = "Goblin Stab", Windup = 2, Cooldown = 0,
             Targeting = new SingleActorTargeting { Range = 1 },
@@ -51,10 +63,16 @@ namespace ChronoDigger.Combat {
             Effects = { new DamageEffect { Value = 8 } },
         };
 
+        public static readonly ActionDefinition InfectiousBite = new ActionDefinition {
+            DisplayName = "Infectious Bite", Windup = 4, Cooldown = 3,
+            Targeting = new SingleActorTargeting { Range = 1 },
+            Effects = { new DamageEffect { Value = 8 } },
+        };
+
         public static readonly ActionDefinition ShamanFirebolt = new ActionDefinition {
-            DisplayName = "Shaman Firebolt", Windup = 4, Cooldown = 2,
+            DisplayName = "Shaman Firebolt", Windup = 5, Cooldown = 2,
             Targeting = new SingleActorTargeting { Range = 4 },
-            Effects = { new DamageEffect { Value = 10, DamageDescriptor = new DamageDescriptor { Type = SampleStatData.Fire } } },
+            Effects = { new DamageEffect { Value = 10, DamageDescriptor = SampleStatData.Fire } },
         };
 
         /// <summary>What a sword grants: Swing and Parry.</summary>

@@ -17,7 +17,7 @@ namespace ChronoDigger.Combat {
             DisplayName = "Health Regen Time", DefaultValue = 10, Category = StatCategory.Combat,
         };
         public static readonly ActorStat HealthRegen = new ActorStat {
-            DisplayName = "Health Regen", DefaultValue = 1, Category = StatCategory.Combat,
+            DisplayName = "Health Regen", DefaultValue = 0, Category = StatCategory.Combat,
         };
 
         public static readonly ActorStat MaxMana = new ActorStat {
@@ -49,12 +49,20 @@ namespace ChronoDigger.Combat {
             DisplayName = "Fire Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
         };
 
+        public static readonly ActorStat ColdResistance = new ActorStat {
+            DisplayName = "Fire Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
+        };
+
         public static readonly ItemStat ItemLevel = new ItemStat {
             DisplayName = "Level", DefaultValue = 0, Category = StatCategory.Misc,
         };
 
         public static readonly DamageType Fire = new DamageType {
             DisplayName = "Fire", ResistanceStat = FireResistance,
+        };
+
+        public static readonly DamageType Cold = new DamageType {
+            DisplayName = "Cold", ResistanceStat = ColdResistance,
         };
 
         public static readonly StatProfile<ActorStat> Player = new StatProfile<ActorStat> {

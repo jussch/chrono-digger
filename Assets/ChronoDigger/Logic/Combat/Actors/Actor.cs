@@ -26,9 +26,11 @@ namespace ChronoDigger.Combat {
 
         public void LoadStatTable(StatTable<ActorStat> statTable) {
             Stats = statTable;
+            Stats.Calculate();
         }
         public void LoadStatTable(StatProfile<ActorStat> profile) {
             Stats = new StatTable<ActorStat>(profile);
+            Stats.Calculate();
         }
 
         public void InitiateState() {

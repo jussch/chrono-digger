@@ -40,12 +40,16 @@ namespace ChronoDigger.Combat {
                     statMod.RetrieveStatFromTable(statTable).Add(Definition, statMod.Modifier);
                 }
             }
+
+            statTable.Calculate();
         }
 
         public void RemoveFromStatTable(StatTable<ActorStat> statTable) {
             foreach (var statMod in Definition.StatModifiers) {
                 statMod.RetrieveStatFromTable(statTable).Remove(Definition);
             }
+
+            statTable.Calculate();
         }
 
         public bool IsExpired() => TimeLeft <= 0;

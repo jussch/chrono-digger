@@ -14,5 +14,7 @@ namespace ChronoDigger.Combat {
             Type = Type,
             Flags = Flags,
         };
+
+        public static implicit operator DamageDescriptor(DamageType type) => new DamageDescriptor() { Type = type };
     }
 }
