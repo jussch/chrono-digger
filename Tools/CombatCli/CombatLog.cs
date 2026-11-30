@@ -8,7 +8,8 @@ namespace ChronoDigger.Cli {
     /// <summary>
     /// Prints each tick and each action that fires. Changes are found by diffing every actor's
     /// health, block and mana around the firing, so any effect or number of targets is reported.
-    /// Pauses briefly after each action so resolutions read one at a time.
+    /// Pauses briefly after each action so resolutions read one at a time. Each tick ends with
+    /// every windup still counting down.
     /// </summary>
     public class CombatLog {
         private readonly CombatState _state;
@@ -24,10 +25,19 @@ namespace ChronoDigger.Cli {
             engine.TickStarted += OnTickStarted;
             engine.IntentFiring += OnIntentFiring;
             engine.IntentFired += OnIntentFired;
+            engine.TickEnded += OnTickEnded;
         }
 
         private void OnTickStarted(int tick) {
-            _out.WriteLine($"-- Tick {tick} --");
+            _out.WriteLine();
+            _out.WriteLine($"=== Tick {tick} ===");
+        }
+
+        private void OnTickEnded(int tick) {
+            foreach (var actor in _state.Actors) {
+                if (actor.IsDead || actor.CurrentIntent == null) continue;
+                _out.WriteLine($"{ActorLabel.For(actor, _state),-18} {IntentText.For(actor.CurrentIntent, _state)}");
+            }
         }
 
         private void OnIntentFiring(Intent intent) {

@@ -7,6 +7,8 @@ namespace ChronoDigger.Combat {
 
         /// <summary>Raised with the new tick number, after it starts and before any actor increments.</summary>
         public event Action<int> TickStarted;
+        /// <summary>Raised with the tick number once every actor has incremented and fired for it.</summary>
+        public event Action<int> TickEnded;
         public event Action<Intent> IntentFiring;
         public event Action<Intent> IntentFired;
 
@@ -46,6 +48,7 @@ namespace ChronoDigger.Combat {
                 actor.Increment(1);
                 FireIfReady(actor);
             }
+            TickEnded?.Invoke(State.CurrentTick);
         }
 
         private void RequestMissingIntents() {

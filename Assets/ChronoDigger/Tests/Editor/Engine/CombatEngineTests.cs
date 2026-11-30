@@ -104,10 +104,11 @@ namespace ChronoDigger.Tests {
             engine.TickStarted += tick => events.Add($"tick {tick}");
             engine.IntentFiring += intent => events.Add("firing");
             engine.IntentFired += intent => events.Add("fired");
+            engine.TickEnded += tick => events.Add($"end {tick}");
 
             engine.IncrementStep();
 
-            CollectionAssert.AreEqual(new[] { "tick 1", "firing", "fired" }, events);
+            CollectionAssert.AreEqual(new[] { "tick 1", "firing", "fired", "end 1" }, events);
         }
     }
 }

@@ -6,6 +6,8 @@ namespace ChronoDigger.Combat {
         public Actor Owner { get; }
         public ActionSlot Slot { get; }
         public TargetSelection Targets { get; }
+        /// <summary>The total ticks this intent was declared with.</summary>
+        public int Windup { get; }
         public int TimeRemaining { get; private set; }
         
         public bool IsReady => TimeRemaining == 0;
@@ -14,7 +16,8 @@ namespace ChronoDigger.Combat {
             Owner = owner;
             Slot = slot;
             Targets = targets;
-            TimeRemaining = Math.Max(timeRemaining, 0);
+            Windup = Math.Max(timeRemaining, 0);
+            TimeRemaining = Windup;
         }
 
         public void Increment(int time) {

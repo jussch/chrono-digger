@@ -11,6 +11,15 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
+        public void Advance_PartWay_KeepsWindup() {
+            var intent = CreateIntent(3);
+
+            intent.Advance(1);
+
+            Assert.AreEqual(3, intent.Windup);
+        }
+
+        [Test]
         public void Advance_PartWay_ReducesTimeRemaining() {
             var intent = CreateIntent(3);
 
