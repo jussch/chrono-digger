@@ -14,11 +14,19 @@ namespace ChronoDigger.Combat {
             ProvidedActions = new ActionProvider { Definitions = new List<ActionDefinition> { SampleActionData.CastFireball } },
         };
 
+        public static readonly SpellDefinition IceBlast = new SpellDefinition {
+            DisplayName = "Ice Blast",
+            ProvidedActions = new ActionProvider { Definitions = new List<ActionDefinition> { SampleActionData.CastIceBlast } },
+        };
+
         /// <summary>A fresh player with a sword and fireball, starting from full stats.</summary>
         public static Player CreatePlayer() => new Player {
             DisplayName = "Player",
             StartingStats = SampleStatData.Player,
-            Spells = new List<SpellInstance> { SpellInstance.Create(Fireball) },
+            Spells = new List<SpellInstance> { 
+                SpellInstance.Create(Fireball),
+                SpellInstance.Create(IceBlast)
+            },
             Equipment = new List<EquipmentInstance> { EquipmentInstance.Create(Sword) },
         };
     }

@@ -2,26 +2,33 @@ namespace ChronoDigger.Combat {
     /// <summary>Stand-in for action assets. The only place that constructs action definitions.</summary>
     public static class SampleActionData {
         public static readonly ActionDefinition SwingSword = new ActionDefinition {
-            DisplayName = "Swing Sword", Windup = 1, Cooldown = 0,
+            DisplayName = "Swing Sword", Windup = 2, Cooldown = 0,
             Targeting = new SingleActorTargeting { Range = 1 },
-            Effects = { new DamageEffect { Value = 6 } },
+            Effects = { new DamageEffect { Value = 4 } },
         };
 
         public static readonly ActionDefinition Parry = new ActionDefinition {
-            DisplayName = "Parry", Windup = 0, Cooldown = 2,
+            DisplayName = "Parry", Windup = 1, Cooldown = 5,
             Targeting = new SelfTargeting(),
-            Effects = { new GainBlockEffect { Value = 8 } },
+            Effects = { new GainBlockEffect { Value = 10 } },
         };
 
         public static readonly ActionDefinition CastFireball = new ActionDefinition {
-            DisplayName = "Cast Fireball", Windup = 3, Cooldown = 2,
+            DisplayName = "Cast Fireball", Windup = 3, Cooldown = 0,
+            Targeting = new SingleActorTargeting { Range = 3 },
+            Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 4 } },
+            Effects = { new DamageEffect { Value = 8, DamageDescriptor = new DamageDescriptor { Type = SampleStatData.Fire } } },
+        };
+
+        public static readonly ActionDefinition CastIceBlast = new ActionDefinition {
+            DisplayName = "Cast Iceball", Windup = 4, Cooldown = 8,
             Targeting = new SingleActorTargeting { Range = 3 },
             Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 8 } },
             Effects = { new DamageEffect { Value = 15, DamageDescriptor = new DamageDescriptor { Type = SampleStatData.Fire } } },
         };
 
         public static readonly ActionDefinition DrinkHealingPotion = new ActionDefinition {
-            DisplayName = "Drink Healing Potion", Windup = 0, Cooldown = 0,
+            DisplayName = "Drink Healing Potion", Windup = 1, Cooldown = 0,
             Targeting = new SelfTargeting(),
             Costs = { new ConsumeSourceCost { Amount = 1 } },
         };
