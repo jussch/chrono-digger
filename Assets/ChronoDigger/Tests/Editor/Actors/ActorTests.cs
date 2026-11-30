@@ -25,7 +25,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void CreateFrom_ActorState_LoadsState() {
             var source = new FakeActorSource();
-            source.State = new ActorState(source.CreateStatTable()) { Health = 7 };
+            source.State = new ActorState(source.CreateStatTable()) { BaseHealth = 7 };
 
             var actor = Actor.CreateFrom(source);
 
@@ -37,6 +37,79 @@ namespace ChronoDigger.Tests {
             var actor = Actor.CreateFrom(new FakeActorSource { DisplayName = "Bob" });
 
             Assert.AreEqual("Bob", actor.DisplayName);
+        }
+
+        private static Actor CreateActor() => Actor.CreateFrom(new FakeActorSource());
+
+        private static int MaxHealth(Actor actor) => actor.Stats.GetValue(Stat.MaxHealth).ToInt();
+
+        [Test]
+        public void LoseHealth_WithTemporaryHealth_SpendsTemporaryFirst() {
+            var actor = CreateActor();
+            actor.LoseHealth(10);
+            actor.GainTemporaryValue(ActorStateValues.Health, 5, 3);
+
+            actor.LoseHealth(7);
+
+            Assert.AreEqual(MaxHealth(actor) - 12, actor.Health);
+            Assert.AreEqual(MaxHealth(actor) - 12, actor.GetBaseStateValue(ActorStateValues.Health));
+        }
+
+        [Test]
+        public void TakeDamage_WithTemporaryBlock_AbsorbsWithTemporaryBlock() {
+            var actor = CreateActor();
+            actor.GainBlock(2);
+            actor.GainTemporaryValue(ActorStateValues.Block, 3, 3);
+
+            actor.TakeDamage(new DamageInfo { Value = 4 });
+
+            Assert.AreEqual(1, actor.Block);
+            Assert.AreEqual(1, actor.GetBaseStateValue(ActorStateValues.Block));
+            Assert.AreEqual(MaxHealth(actor), actor.Health);
+        }
+
+        [Test]
+        public void TakeDamage_MoreThanBlock_RestHitsHealth() {
+            var actor = CreateActor();
+            actor.GainTemporaryValue(ActorStateValues.Block, 3, 3);
+
+            actor.TakeDamage(new DamageInfo { Value = 5 });
+
+            Assert.AreEqual(0, actor.Block);
+            Assert.AreEqual(MaxHealth(actor) - 2, actor.Health);
+        }
+
+        [Test]
+        public void Increment_TemporaryValueExpires_RemovesIt() {
+            var actor = CreateActor();
+            actor.GainTemporaryValue(ActorStateValues.Block, 3, 2);
+
+            actor.Increment(2);
+
+            Assert.AreEqual(0, actor.Block);
+        }
+
+        [Test]
+        public void GainTemporaryValue_Health_ClampedToMissingHealth() {
+            var actor = CreateActor();
+            actor.LoseHealth(4);
+
+            actor.GainTemporaryValue(ActorStateValues.Health, 10, 3);
+
+            Assert.AreEqual(MaxHealth(actor), actor.Health);
+            Assert.AreEqual(MaxHealth(actor) - 4, actor.GetBaseStateValue(ActorStateValues.Health));
+        }
+
+        [Test]
+        public void GainHealth_WithTemporaryHealth_CapsTotalAtMax() {
+            var actor = CreateActor();
+            actor.LoseHealth(10);
+            actor.GainTemporaryValue(ActorStateValues.Health, 6, 3);
+
+            actor.GainHealth(10);
+
+            Assert.AreEqual(MaxHealth(actor), actor.Health);
+            Assert.AreEqual(MaxHealth(actor) - 6, actor.GetBaseStateValue(ActorStateValues.Health));
         }
     }
 }

@@ -19,8 +19,8 @@ namespace ChronoDigger.Cli {
                     string amount = repeats > 1 ? $"{repeats}x{value}" : value.ToString();
                     return type != null ? $"{amount} {type.DisplayName} damage" : $"{amount} damage";
                 }
-                case GainBlockEffect block:
-                    return $"{block.Value.GetValue(context).ToInt()} block";
+                case GainStateValueEffect gain:
+                    return $"{gain.Value.GetValue(context).ToInt()} {gain.ValueType.ToString().ToLowerInvariant()}";
                 case ApplyStatusEffect status:
                     return $"{status.Stacks.GetValue(context).ToInt()} status stacks";
                 default:

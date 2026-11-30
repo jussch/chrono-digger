@@ -31,6 +31,7 @@ Run the tests after every change. Marple.Core can also be tested on its own from
 - Odin attributes go in as comments too, with a note on what they'll do (`// Odin: [TableList] ...`).
 - `[Serializable]` from `System` is fine.
 - Construct definition objects (e.g. `StatDefinition`) **in one place only**: `SampleStatData` in logic, `TestStats` in tests. ScriptableObjects can't be created with `new`, so this keeps the later switch to a one-file change.
+- Tests may check that sample data (`SampleActionData`, `SampleStatData`, ...) is well-formed, but never its specific values, so sample data can be edited freely. Build test-specific data with `TestStats`.
 - Use explicit null checks rather than `??`/`??=` on types that will become `UnityEngine.Object`, because Unity overloads `==`.
 
 ## Marple.Core

@@ -1,20 +1,10 @@
 using ChronoDigger.Combat;
-using Marple.Core;
 using NUnit.Framework;
 
 namespace ChronoDigger.Tests {
-    public class SampleStatDataTests {
+    public class StatTests {
         [TearDown]
         public void ResetCoreStats() => CoreStats.SetInstance(null);
-
-        [Test]
-        public void GoblinShaman_GetsManaFromWizardry() {
-            var block = new StatTable<ActorStat>(SampleStatData.GoblinShaman);
-            block.Calculate();
-
-            Amount expected = SampleStatData.MaxMana.DefaultValue + 3 * SampleStatData.ManaPerWizardry;
-            Assert.AreEqual(expected, block.GetValue(Stat.MaxMana));
-        }
 
         [Test]
         public void Stat_DefaultsToSampleDefinitions() {
@@ -28,11 +18,6 @@ namespace ChronoDigger.Tests {
             CoreStats.SetInstance(new CoreStats { MaxHealth = custom });
 
             Assert.AreSame(custom, Stat.MaxHealth);
-        }
-
-        [Test]
-        public void Fire_IsResistedByFireResistance() {
-            Assert.AreSame(SampleStatData.FireResistance, SampleStatData.Fire.ResistanceStat);
         }
     }
 }

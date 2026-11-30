@@ -47,6 +47,7 @@ namespace ChronoDigger.Combat {
         public void Increment(int time) {
             IncrementStatusEffects(time);
             IncrementActorState(time);
+            _state.Increment(time);
             foreach (var slot in Actions.Slots) {
                 slot.AdvanceCooldown(time);
             }
@@ -56,40 +57,57 @@ namespace ChronoDigger.Combat {
         /**
          * Control
          */
+        /// <summary>Base plus temporary.</summary>
         public int GetStateValue(ActorStateValues stateValue) => _state.GetValue(stateValue);
-        public void SetStateValue(ActorStateValues stateValue, int value) => _state.SetValue(stateValue, value);
+        public int GetBaseStateValue(ActorStateValues stateValue) => _state.GetBaseValue(stateValue);
+        public void SetBaseStateValue(ActorStateValues stateValue, int value) => _state.SetBaseValue(stateValue, value);
+        /// <summary>Negative changes spend temporary amounts first, then base.</summary>
         public void ChangeStateValue(ActorStateValues stateValue, int value) => _state.ChangeValue(stateValue, value);
 
+        /// <summary>MaxHealth caps base plus temporary health.</summary>
         public void GainHealth(int health) {
             if (health <= 0) return;
-            _state.Health = Math.Min(_state.Health + health, Stats.GetValue(Stat.MaxHealth).ToInt());
+            _state.BaseHealth += Math.Min(health, RoomUnderMax(ActorStateValues.Health));
         }
 
-        /// <summary>Dropping to 0 kills the actor and cancels its intent: the dead don't act.</summary>
+        /// <summary>Spends temporary health first. Dropping to 0 kills the actor and cancels its intent: the dead don't act.</summary>
         public void LoseHealth(int health) {
             if (health <= 0) return;
-            _state.Health = Math.Max(_state.Health - health, 0);
+            _state.Spend(ActorStateValues.Health, health);
             if (IsDead) CurrentIntent = null;
         }
 
+        /// <summary>MaxMana caps base plus temporary mana.</summary>
         public void GainMana(int mana) {
             if (mana <= 0) return;
-            _state.Mana = Math.Min(_state.Mana + mana, Stats.GetValue(Stat.MaxMana).ToInt());
+            _state.BaseMana += Math.Min(mana, RoomUnderMax(ActorStateValues.Mana));
         }
 
         public void LoseMana(int mana) {
-            if (mana <= 0) return;
-            _state.Mana = Math.Max(_state.Mana - mana, 0);
+            _state.Spend(ActorStateValues.Mana, mana);
         }
 
         public void GainBlock(int block) {
             if (block <= 0) return;
-            _state.Block += block;
+            _state.BaseBlock += block;
         }
 
         public void LoseBlock(int block) {
-            if (block <= 0) return;
-            _state.Block = Math.Max(_state.Block - block, 0);
+            _state.Spend(ActorStateValues.Block, block);
+        }
+
+        /// <summary>Adds an amount that expires after <paramref name="time"/> ticks. Health and mana are clamped to the room under their max.</summary>
+        public void GainTemporaryValue(ActorStateValues stateValue, int value, int time) {
+            value = Math.Min(value, RoomUnderMax(stateValue));
+            _state.TemporaryValues.AddTimedValue(stateValue, value, time);
+        }
+
+        private int RoomUnderMax(ActorStateValues stateValue) {
+            return stateValue switch {
+                ActorStateValues.Health => Math.Max(Stats.GetValue(Stat.MaxHealth).ToInt() - Health, 0),
+                ActorStateValues.Mana => Math.Max(Stats.GetValue(Stat.MaxMana).ToInt() - Mana, 0),
+                _ => int.MaxValue,
+            };
         }
 
         public void TakeDamage(DamageInfo damageInfo) {
@@ -108,14 +126,10 @@ namespace ChronoDigger.Combat {
 
         // Takes final processed damage
         private void ApplyDamage(int damage, DamageInfo damageInfo) {
-            if (_state.Block > 0 && !damageInfo.HasFlags(DamageFlags.IgnoreBlock)) {
-                if (_state.Block >= damage) {
-                    LoseBlock(damage);
-                    damage = 0;
-                } else {
-                    damage -= _state.Block;
-                    LoseBlock(_state.Block);
-                }
+            if (!damageInfo.HasFlags(DamageFlags.IgnoreBlock)) {
+                int absorbed = Math.Min(Block, damage);
+                LoseBlock(absorbed);
+                damage -= absorbed;
             }
 
             LoseHealth(damage);

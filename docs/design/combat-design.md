@@ -23,6 +23,11 @@ The mechanical premise is that:
     - Enemies have a height and can fly.
     - Actions will typically target areas of rows/columns. Some actions will target actor's directly.
     - Arenas will typically include obstacles and other interactable objects.
+- Temporary values: any actor state value (health, mana, block, stamina) can have timed temporary amounts on top of its base.
+    - The value an actor reports is base + temporary. The base stays tracked separately.
+    - Losses (damage, block absorbing a hit, action costs) spend temporary amounts first, soonest-expiring first, then base.
+    - Each temporary amount expires after its time runs out, counting down 1 per tick like cooldowns.
+    - Max Health and Max Mana cap the total, so temporary health or mana only fills what's missing. Healing can't push the total past max either.
 
 ## Visual
 
@@ -41,6 +46,7 @@ This will be fleshed out as I find words to describe the game.
 - Intent: An action an actor has chosen and queued, counting down to fire.
 - Windup: How many ticks an intent takes to play out before it fires.
 - Cooldown: How many ticks after firing before an action can be used again.
+- Temporary value: A timed amount added on top of a state value's base, spent before the base and lost when it expires.
 
 ## Open Questions
 

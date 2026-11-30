@@ -7,9 +7,11 @@ namespace ChronoDigger.Tests {
     public class CombatEngineParametersTests {
         [Test]
         public void CreateState_Placements_SetEnemyPositions() {
-            var state = SampleEncounterData.ZombieAndShaman().CreateState();
+            var parameters = SampleEncounterData.ZombieAndShaman();
 
-            CollectionAssert.AreEqual(new[] { new GridPos(0, 0, 0), new GridPos(1, 0, 2) },
+            var state = parameters.CreateState();
+
+            CollectionAssert.AreEqual(parameters.Enemies.Select(placement => placement.Position).ToList(),
                 state.Enemies.Select(enemy => enemy.Position).ToList());
         }
 

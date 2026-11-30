@@ -35,8 +35,8 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
-        public void GainBlockEffect_Apply_AddsBlock() {
-            new GainBlockEffect { Value = 8 }.Apply(_context, _target);
+        public void GainStateValueEffect_Apply_AddsToValue() {
+            new GainStateValueEffect { ValueType = ActorStateValues.Block, Value = 8 }.Apply(_context, _target);
 
             Assert.AreEqual(8, _target.Block);
         }

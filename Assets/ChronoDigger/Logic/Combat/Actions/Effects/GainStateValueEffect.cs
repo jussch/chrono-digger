@@ -2,11 +2,12 @@ using System;
 
 namespace ChronoDigger.Combat {
     [Serializable]
-    public class GainBlockEffect : ActionEffect {
+    public class GainStateValueEffect : ActionEffect {
+        public ActorStateValues ValueType;
         public ParameterValue Value;
 
         public override void Apply(ActionContext context, Actor target) {
-            target.GainBlock(Value.GetValue(context).ToInt());
+            target.ChangeStateValue(ValueType, Value.GetValue(context).ToInt());
         }
     }
 }

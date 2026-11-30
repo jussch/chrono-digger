@@ -1,0 +1,11 @@
+root = true
+
+[*.cs]
+csharp_new_line_before_open_brace = none
+resharper_csharp_brace_style = end_of_line
+csharp_new_line_before_else = false
+csharp_new_line_before_catch = false
+csharp_new_line_before_finally = false
+resharper_csharp_new_line_before_else = false
+resharper_csharp_new_line_before_catch = false
+resharper_csharp_new_line_before_finally = false
