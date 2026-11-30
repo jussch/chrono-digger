@@ -22,7 +22,7 @@ namespace ChronoDigger.Tests {
 
         [Test]
         public void LoseHealth_ToZero_CancelsIntent() {
-            _engine.Update();
+            _engine.UpdateAll();
             Assert.IsNotNull(_enemy.CurrentIntent);
 
             Kill(_enemy);
@@ -31,40 +31,40 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
-        public void Update_EnemyDiesMidWindup_IntentNeverFires() {
-            _engine.Update();
+        public void UpdateAll_EnemyDiesMidWindup_IntentNeverFires() {
+            _engine.UpdateAll();
             Kill(_enemy);
 
-            for (int i = 0; i < 5; i++) _engine.Update();
+            for (int i = 0; i < 5; i++) _engine.UpdateAll();
 
             Assert.IsEmpty(_enemyEffect.Applied);
         }
 
         [Test]
-        public void Update_DeadEnemy_NotAskedForIntent() {
+        public void UpdateAll_DeadEnemy_NotAskedForIntent() {
             Kill(_enemy);
 
-            _engine.Update();
+            _engine.UpdateAll();
 
             Assert.IsNull(_enemy.CurrentIntent);
         }
 
         [Test]
-        public void IncrementStep_DeadActor_DoesNotRegenerate() {
+        public void IncrementAll_DeadActor_DoesNotRegenerate() {
             Kill(_enemy);
 
-            for (int i = 0; i < 50; i++) _engine.IncrementStep();
+            for (int i = 0; i < 50; i++) _engine.IncrementAll();
 
             Assert.AreEqual(0, _enemy.Health);
         }
 
         [Test]
-        public void IncrementStep_DeadActor_CooldownFrozen() {
+        public void IncrementAll_DeadActor_CooldownFrozen() {
             _enemy.Actions.First.StartCooldown(new ParameterTable());
             int before = _enemy.Actions.First.CooldownRemaining;
             Kill(_enemy);
 
-            _engine.IncrementStep();
+            _engine.IncrementAll();
 
             Assert.AreEqual(before, _enemy.Actions.First.CooldownRemaining);
         }

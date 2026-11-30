@@ -83,8 +83,8 @@ namespace ChronoDigger.Cli {
             var definition = slot.Definition;
             var parameters = new ActionContext(player, slot, _state).Parameters;
             var details = new List<string> {
-                $"windup {definition.Windup.GetValue(parameters).ToInt()}",
-                $"cooldown {definition.Cooldown.GetValue(parameters).ToInt()}",
+                $"{IntentText.Pips(definition.Windup.GetValue(parameters).ToInt())}",
+                $"{definition.Cooldown.GetValue(parameters).ToInt()} CD",
             };
             foreach (var cost in definition.Costs) {
                 if (cost is ActorStateCost stateCost) {

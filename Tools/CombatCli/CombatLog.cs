@@ -23,6 +23,7 @@ namespace ChronoDigger.Cli {
             _out = output;
             _actionDelayMs = actionDelayMs;
             engine.TickStarted += OnTickStarted;
+            engine.ActorProcessed += OnActorProcessed;
             engine.IntentFiring += OnIntentFiring;
             engine.IntentFired += OnIntentFired;
             engine.TickEnded += OnTickEnded;
@@ -34,10 +35,15 @@ namespace ChronoDigger.Cli {
         }
 
         private void OnTickEnded(int tick) {
-            foreach (var actor in _state.Actors) {
-                if (actor.IsDead || actor.CurrentIntent == null) continue;
-                _out.WriteLine($"{ActorLabel.For(actor, _state),-18} {IntentText.For(actor.CurrentIntent, _state)}");
-            }
+            // foreach (var actor in _state.Actors) {
+            //     if (actor.IsDead || actor.CurrentIntent == null) continue;
+            //     _out.WriteLine($"{ActorLabel.For(actor, _state),-18} {IntentText.For(actor.CurrentIntent, _state)}");
+            // }
+        }
+        
+        private void OnActorProcessed(Actor actor) {
+            if (actor.IsIntentReady) return;
+            _out.WriteLine($"{ActorLabel.For(actor, _state),-18} {IntentText.For(actor.CurrentIntent, _state)}");
         }
 
         private void OnIntentFiring(Intent intent) {

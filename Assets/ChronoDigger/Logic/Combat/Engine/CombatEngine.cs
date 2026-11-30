@@ -11,6 +11,12 @@ namespace ChronoDigger.Combat {
         public event Action<int> TickEnded;
         public event Action<Intent> IntentFiring;
         public event Action<Intent> IntentFired;
+        public event Action<Actor> ActorProcessed;
+
+        private int _currentActor = int.MaxValue;
+        private bool _inTick = false;
+
+        public bool ShouldCollectInput => !_inTick && State.IsAwaitingPlayerInput;
 
         public CombatEngine(CombatEngineParameters parameters) : this(parameters.CreateState()) { }
 
@@ -18,37 +24,78 @@ namespace ChronoDigger.Combat {
             State = state;
         }
 
-        // TODO: There'll be a difference between updating frames and updating "ticks".
-        // We'll need to distinguish that.
-        /// <summary>
-        /// Asks idle living actors for an intent, fires player intents declared with no windup without passing a tick,
-        /// then advances a tick unless a player still needs to choose an action.
-        /// </summary>
         /// <exception cref="InvalidOperationException">An enemy declared an action with no windup.</exception>
-        public void Update() {
+        public void PreUpdate() {
+            // Collect missing intents from enemies.
             RequestMissingIntents();
             if (State.Enemies.Any(enemy => enemy.IsIntentReady)) {
                 throw new InvalidOperationException("Enemies can't declare actions with no windup.");
             }
+
+            // Fire 0 Windup Actions
             foreach (var player in State.Players) {
                 FireIfReady(player);
             }
+        }
+
+        // TODO: There'll be a difference between updating frames and updating "ticks".
+        // We'll need to distinguish that.
+        // Avoiding using this for now because we want actors updated one at a time in order.
+        public void UpdateAll() {
+            PreUpdate();
             if (!State.IsAwaitingPlayerInput) {
-                IncrementStep();
+                IncrementAll();
+            }
+        }
+
+        public void UpdateOneStep() {
+            PreUpdate();
+            if (!ShouldCollectInput) {
+                IncrementOneStep();
             }
         }
 
         // TODO: Incrementing Actors need to be seperated so each actor is incremented seperately.
-        public void IncrementStep() {
+        public void IncrementAll() {
             State.Increment(1);
             TickStarted?.Invoke(State.CurrentTick);
             foreach (var actor in State.Actors) {
                 // Dead actors stay in the combat (to be looted later) but time no longer passes for them.
                 if (actor.IsDead) continue;
                 actor.Increment(1);
+                ActorProcessed?.Invoke(actor);
                 FireIfReady(actor);
             }
             TickEnded?.Invoke(State.CurrentTick);
+        }
+
+        public void IncrementOneStep() {
+            if (State.Actors.Count == 0) throw new Exception("Must have more than one actor.");
+            if (_currentActor >= State.Actors.Count || !_inTick) {
+                if (_inTick) {
+                    TickEnded?.Invoke(State.CurrentTick);
+                    _inTick = false;
+                    return;
+                }
+                
+                State.Increment(1);
+                _currentActor = 0;
+                _inTick = true;
+                TickStarted?.Invoke(State.CurrentTick);
+                return;
+            }
+
+            var actor = State.Actors[_currentActor];
+            if (actor.IsDead) {
+                _currentActor++;
+                IncrementOneStep();
+                return;
+            }
+
+            actor.Increment(1);
+            ActorProcessed?.Invoke(actor);
+            FireIfReady(actor);
+            _currentActor++;
         }
 
         private void RequestMissingIntents() {

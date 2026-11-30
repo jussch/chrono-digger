@@ -30,7 +30,7 @@ namespace ChronoDigger.Cli {
             var state = _engine.State;
             while (true) {
                 // Update first so enemies declare (and show their intents) before the player chooses.
-                _engine.Update();
+                _engine.UpdateOneStep();
 
                 if (state.IsAllEnemiesDead) {
                     End("Victory!");
@@ -45,7 +45,7 @@ namespace ChronoDigger.Cli {
                     return;
                 }
 
-                if (!state.IsAwaitingPlayerInput) {
+                if (!_engine.ShouldCollectInput) {
                     if (_tickDelayMs > 0) Thread.Sleep(_tickDelayMs);
                     continue;
                 }

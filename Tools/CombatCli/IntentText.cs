@@ -15,9 +15,11 @@ namespace ChronoDigger.Cli {
             return $"{pips} -> {EffectText.For(definition, context)}";
         }
 
-        public static string Pips(Intent intent) {
-            int done = intent.Windup - intent.TimeRemaining;
-            return $"[{new string('x', done)}{new string('-', intent.TimeRemaining)}]";
+        public static string Pips(Intent intent) => Pips(intent.Windup, intent.TimeRemaining);
+        public static string Pips(int total) => Pips(total, total);
+        public static string Pips(int windup, int timeRem) {
+            int done = windup - timeRem;
+            return $"[{new string('x', done)}{new string('-', timeRem)}]";
         }
     }
 }
