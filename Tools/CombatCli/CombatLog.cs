@@ -42,7 +42,7 @@ namespace ChronoDigger.Cli {
         }
         
         private void OnActorProcessed(Actor actor) {
-            if (actor.IsIntentReady) return;
+            if (actor.IsIntentReady || actor.IsIntentMissing) return;
             _out.WriteLine($"{ActorLabel.For(actor, _state),-18} {IntentText.For(actor.CurrentIntent, _state)}");
         }
 

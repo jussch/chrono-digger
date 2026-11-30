@@ -8,5 +8,7 @@ namespace ChronoDigger.Tests {
         public override void Apply(ActionContext context, Actor target) {
             Applied.Add((context.User, target));
         }
+
+        public override string GetEffectText(ActionContext context) => "Recording";
     }
 }

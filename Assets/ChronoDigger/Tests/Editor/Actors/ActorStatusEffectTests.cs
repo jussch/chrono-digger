@@ -27,6 +27,18 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
+        public void LoadState_WithStatusEffect_AppliesStatModifiers() {
+            var source = CreateActor(TestStats.Profile());
+            source.AddStatusEffect(ArmorBuff(5));
+            var actor = new Actor();
+            actor.LoadStatTable(TestStats.Profile());
+
+            actor.LoadState(source.SaveState());
+
+            Assert.AreEqual((Amount)15, actor.Stats.GetValue(_armor));
+        }
+
+        [Test]
         public void AddStatusEffect_RawModifier_ChangesActorStat() {
             var actor = CreateActor(TestStats.Profile());
 

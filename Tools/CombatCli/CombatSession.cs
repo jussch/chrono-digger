@@ -26,7 +26,7 @@ namespace ChronoDigger.Cli {
             new CombatLog(engine, output, actionDelayMs);
         }
 
-        public void Run() {
+        public CombatOutcome Run() {
             var state = _engine.State;
             while (true) {
                 // Update first so enemies declare (and show their intents) before the player chooses.
@@ -34,15 +34,15 @@ namespace ChronoDigger.Cli {
 
                 if (state.IsAllEnemiesDead) {
                     End("Victory!");
-                    return;
+                    return CombatOutcome.Victory;
                 }
                 if (state.IsAllPlayersDead) {
                     End("Defeat.");
-                    return;
+                    return CombatOutcome.Defeat;
                 }
                 if (state.CurrentTick >= _maxTicks) {
                     End($"Stopped: reached the tick limit ({_maxTicks}).");
-                    return;
+                    return CombatOutcome.TickLimit;
                 }
 
                 if (!_engine.ShouldCollectInput) {
@@ -53,7 +53,7 @@ namespace ChronoDigger.Cli {
                 foreach (var player in state.Players.Where(p => p.IsIntentMissing && ActionExecutor.CanDeclareAny(p, state))) {
                     if (!_prompt.Choose(player)) {
                         _out.WriteLine("Quit.");
-                        return;
+                        return CombatOutcome.Quit;
                     }
                 }
             }

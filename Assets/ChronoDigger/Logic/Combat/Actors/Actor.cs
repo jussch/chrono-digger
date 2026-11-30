@@ -35,9 +35,16 @@ namespace ChronoDigger.Combat {
             _state = new ActorState(Stats);
         }
 
+        /// <summary>Loads a copy of <paramref name="state"/> and applies its status effects to <see cref="Stats"/>, so load the stat table first.</summary>
         public void LoadState(ActorState state) {
             _state = state.Clone();
+            foreach (var statusEffect in _state.StatusEffects) {
+                statusEffect.ApplyToStatTable(Stats);
+            }
         }
+
+        /// <summary>A copy of the current state, e.g. to carry into the next combat.</summary>
+        public ActorState SaveState() => _state.Clone();
 
         public void LoadController(ActorController controller) {
             Controller = controller;

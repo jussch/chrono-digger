@@ -10,7 +10,7 @@ namespace ChronoDigger.Combat {
         public static readonly ActionDefinition Parry = new ActionDefinition {
             DisplayName = "Parry", Windup = 1, Cooldown = 5,
             Targeting = new SelfTargeting(),
-            Effects = { new GainTemporaryStateValueEffect() { ValueType = ActorStateValues.Block, Value = 10, Time = 5 } },
+            Effects = { new GainTemporaryStateValueEffect() { ValueType = ActorStateValues.Block, Value = 10, Time = 2 } },
         };
 
         public static readonly ActionDefinition CastFireball = new ActionDefinition {

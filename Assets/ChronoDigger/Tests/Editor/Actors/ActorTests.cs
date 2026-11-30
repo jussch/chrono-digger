@@ -41,6 +41,36 @@ namespace ChronoDigger.Tests {
 
         private static Actor CreateActor() => Actor.CreateFrom(new FakeActorSource());
 
+        [Test]
+        public void SaveState_AfterDamage_ReturnsCurrentValues() {
+            var actor = CreateActor();
+            actor.LoseHealth(10);
+
+            var saved = actor.SaveState();
+
+            Assert.AreEqual(MaxHealth(actor) - 10, saved.Health);
+        }
+
+        [Test]
+        public void SaveState_ActorChangesAfterSave_SavedStateUnchanged() {
+            var actor = CreateActor();
+            var saved = actor.SaveState();
+
+            actor.LoseHealth(10);
+
+            Assert.AreEqual(MaxHealth(actor), saved.Health);
+        }
+
+        [Test]
+        public void CreateFrom_SavedState_CarriesStateOver() {
+            var first = CreateActor();
+            first.LoseHealth(10);
+
+            var second = Actor.CreateFrom(new FakeActorSource { State = first.SaveState() });
+
+            Assert.AreEqual(first.Health, second.Health);
+        }
+
         private static int MaxHealth(Actor actor) => actor.Stats.GetValue(Stat.MaxHealth).ToInt();
 
         [Test]
