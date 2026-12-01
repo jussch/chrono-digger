@@ -73,6 +73,7 @@ namespace ChronoDigger.Combat {
             if (State.Actors.Count == 0) throw new Exception("Must have more than one actor.");
             if (_currentActor >= State.Actors.Count || !_inTick) {
                 if (_inTick) {
+                    ProcessEndStep();
                     TickEnded?.Invoke(State.CurrentTick);
                     _inTick = false;
                     return;
@@ -96,6 +97,13 @@ namespace ChronoDigger.Combat {
             ActorProcessed?.Invoke(actor);
             FireIfReady(actor);
             _currentActor++;
+        }
+
+        private void ProcessEndStep() {
+            foreach (var actor in State.Actors) {
+                if (actor.IsDead) continue;
+                actor.EndStep();
+            }
         }
 
         private void RequestMissingIntents() {

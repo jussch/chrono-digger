@@ -86,7 +86,7 @@ namespace ChronoDigger.Combat {
 
         public static readonly StatProfile<ActorStat> GoblinShaman = new StatProfile<ActorStat> {
             Entries = new List<StatEntry<ActorStat>> {
-                new StatEntry<ActorStat> { Stat = MaxHealth, BaseValue = 30 },
+                new StatEntry<ActorStat> { Stat = MaxHealth, BaseValue = 15 },
                 new StatEntry<ActorStat> { Stat = Wizardry, BaseValue = 3 },
             },
         };

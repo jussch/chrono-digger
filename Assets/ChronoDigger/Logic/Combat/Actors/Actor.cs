@@ -54,13 +54,16 @@ namespace ChronoDigger.Combat {
         }
 
         public void Increment(int time) {
-            IncrementStatusEffects(time);
-            IncrementActorState(time);
-            _state.Increment(time);
             foreach (var slot in Actions.Slots) {
                 slot.AdvanceCooldown(time);
             }
             CurrentIntent?.Increment(time);
+        }
+
+        public void EndStep() {
+            _state.Increment(1);
+            IncrementRegen(1);
+            IncrementStatusEffects(1);
         }
 
         /**
@@ -147,7 +150,7 @@ namespace ChronoDigger.Combat {
         /**
          * Self State Management
          */
-        public void IncrementActorState(int time) {
+        public void IncrementRegen(int time) {
             _state.HealthRegenCycle -= time;
             if (_state.HealthRegenCycle <= 0) {
                 GainHealth(Stats.GetValue(Stat.HealthRegen).ToInt());
