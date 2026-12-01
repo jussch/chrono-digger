@@ -10,5 +10,9 @@ namespace ChronoDigger.Combat {
             table.Get(Stat.ItemLevel).SetBase(Level);
             return table; 
         }
+
+        public void LevelUp(int levels = 1) {
+            Level += levels;
+        }
     }
 }

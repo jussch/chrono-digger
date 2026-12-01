@@ -49,7 +49,7 @@ namespace ChronoDigger.Cli {
                 _player.PlayerState = engine.State.FirstPlayer.SaveState();
 
                 // Between combats: the reward screen.
-                _rewardScreen.Show(_player);
+                _rewardScreen.Show(_player, _random);
 
                 encounterName = PickEncounter();
             }

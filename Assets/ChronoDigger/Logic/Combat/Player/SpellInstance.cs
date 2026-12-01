@@ -4,7 +4,7 @@ using ChronoDigger.Utils;
 
 namespace ChronoDigger.Combat {
     [Serializable]
-    public class SpellInstance : DefinitionInstance<SpellInstance, SpellDefinition>, IActionSource {
+    public class SpellInstance : DefinitionInstance<SpellInstance, SpellDefinition>, IActionSource, ILevelable {
         public SlotState SlotState;
 
         public override void Initialize() {
@@ -14,5 +14,8 @@ namespace ChronoDigger.Combat {
         // IActionSource
         public IEnumerable<ActionDefinition> GrantedActions => Definition.ProvidedActions.Definitions;
         public SlotState GrantedActionState => SlotState;
+
+        // ILevelable
+        public void LevelUp(int times = 1) => SlotState.LevelUp(times);
     }
 }

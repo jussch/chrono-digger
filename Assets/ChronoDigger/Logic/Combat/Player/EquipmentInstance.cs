@@ -4,7 +4,7 @@ using ChronoDigger.Utils;
 
 namespace ChronoDigger.Combat {
     [Serializable]
-    public class EquipmentInstance : DefinitionInstance<EquipmentInstance, EquipmentDefinition>, IActionSource, IActorStatProvider {
+    public class EquipmentInstance : DefinitionInstance<EquipmentInstance, EquipmentDefinition>, IActionSource, IActorStatProvider, ILevelable {
         public SlotState SlotState;
 
         public override void Initialize() {
@@ -18,5 +18,8 @@ namespace ChronoDigger.Combat {
         // IStatProvider
         public StatModifierProfile<ItemStat, ActorStat> ProvidedModifiers => Definition.StatModifiers;
         public StatTable<ItemStat> ProviderStats => SlotState.BuildStatTable();
+
+        // ILevelable
+        public void LevelUp(int times = 1) => SlotState.LevelUp(times);
     }
 }

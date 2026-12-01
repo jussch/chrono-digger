@@ -5,35 +5,39 @@ namespace ChronoDigger.Combat {
          * Parameters
          */
         public static readonly ParameterDefinition DamageParam = new ParameterDefinition();
+        public static readonly ParameterDefinition BlockParam = new ParameterDefinition();
 
         /**
          * Actions
          */
         public static readonly ActionDefinition SwingSword = new ActionDefinition {
             DisplayName = "Swing Sword", Windup = 2, Cooldown = 0,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 4, 1),
             Targeting = new SingleActorTargeting { Range = 1 },
-            Effects = { new DamageEffect { Value = 4 } },
+            Effects = { new DamageEffect { Value = DamageParam } },
         };
 
         public static readonly ActionDefinition Parry = new ActionDefinition {
             DisplayName = "Parry", Windup = 1, Cooldown = 5,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(BlockParam, 10, 2),
             Targeting = new SelfTargeting(),
-            Effects = { new GainTemporaryStateValueEffect() { ValueType = ActorStateValues.Block, Value = 10, Time = 2 } },
+            Effects = { new GainTemporaryStateValueEffect() { ValueType = ActorStateValues.Block, Value = BlockParam, Time = 2 } },
         };
 
         public static readonly ActionDefinition CastFireball = new ActionDefinition {
             DisplayName = "Cast Fireball", Windup = 3, Cooldown = 0,
-            Targeting = new SingleActorTargeting { Range = 3 },
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 10, 2),
+            Targeting = new SingleActorTargeting { Range = 3 },
             Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 3 } },
             Effects = { new DamageEffect { Value = DamageParam, DamageDescriptor = SampleStatData.Fire } },
         };
 
         public static readonly ActionDefinition CastIceBlast = new ActionDefinition {
             DisplayName = "Cast Ice Blast", Windup = 4, Cooldown = 8,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 20, 4),
             Targeting = new SingleActorTargeting { Range = 3 },
             Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 8 } },
-            Effects = { new DamageEffect { Value = 20, DamageDescriptor = SampleStatData.Fire } },
+            Effects = { new DamageEffect { Value = DamageParam, DamageDescriptor = SampleStatData.Fire } },
         };
 
         public static readonly ActionDefinition DrinkHealingPotion = new ActionDefinition {

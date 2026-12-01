@@ -1,5 +1,9 @@
+using System;
 using System.IO;
+using System.Linq;
+using System.Collections.Generic;
 using ChronoDigger.Combat;
+using Marple.Core;
 
 namespace ChronoDigger.Cli {
     /// <summary>
@@ -14,10 +18,16 @@ namespace ChronoDigger.Cli {
             _out = output;
         }
 
-        public void Show(Player player) {
-            // TODO: Reward screen goes here.
+        public void Show(Player player, Random random) {
             _out.WriteLine();
-            _out.WriteLine("Rewards: none yet.");
+
+            List<ILevelable> levelables = player.Equipment.Cast<ILevelable>()
+                .Concat(player.Spells).ToList();
+            var levelable = levelables[random.Next(levelables.Count)];
+            levelable.LevelUp(1);
+            IDescribable describable = levelable as IDescribable;
+
+            _out.WriteLine($"Rewards: {describable?.DisplayName} leveled up!");
         }
     }
 }
