@@ -14,5 +14,6 @@ namespace ChronoDigger.Combat {
         public static ActorStat Wizardry  => Core.Wizardry;
         public static ActorStat Warrior   => Core.Warrior;
         public static ItemStat ItemLevel => Core.ItemLevel;
+        public static ItemStat Variance => Core.Variance;
     }
 }

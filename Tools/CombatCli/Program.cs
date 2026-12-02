@@ -10,8 +10,8 @@ namespace ChronoDigger.Cli {
         private const int DefaultTickDelayMs = 350;
         private const int DefaultMaxTicks = 1000;
 
-        private static readonly Dictionary<string, Func<int?, Player, CombatEngineParameters>> Encounters =
-            new Dictionary<string, Func<int?, Player, CombatEngineParameters>>(StringComparer.OrdinalIgnoreCase) {
+        private static readonly Dictionary<string, Func<int?, Player, int, CombatEngineParameters>> Encounters =
+            new Dictionary<string, Func<int?, Player, int, CombatEngineParameters>>(StringComparer.OrdinalIgnoreCase) {
                 { "GoblinPair", SampleEncounterData.GoblinPair },
                 { "ZombieAndShaman", SampleEncounterData.ZombieAndShaman },
             };

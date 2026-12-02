@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -18,14 +19,18 @@ namespace ChronoDigger.Combat {
             return actor;
         });
 
-        public IEnumerable<Actor> CreateEnemyActors() => Enemies.Select(placement => {
+        public IEnumerable<Actor> CreateEnemyActors(Random random) => Enemies.Select(placement => {
             var slotState = placement.SlotState.Clone();
             slotState.LevelUp(EnemyLevelBonus);
+            slotState.Variance = random.Next(-5, 6);
             var actor = Actor.CreateFrom(EnemyInstance.Create(placement.Enemy, slotState));
             actor.Position = placement.Position;
             return actor;
         });
 
-        public CombatState CreateState() => new CombatState(CreatePlayerActors(), CreateEnemyActors(), Seed);
+        public CombatState CreateState() {
+            var random = Seed.HasValue ? new Random(Seed.Value) : new Random();
+            return new CombatState(CreatePlayerActors(), CreateEnemyActors(random), Seed);
+        }
     }
 }

@@ -63,6 +63,9 @@ namespace ChronoDigger.Combat {
         public static readonly ItemStat ItemLevel = new ItemStat {
             DisplayName = "Level", DefaultValue = 0, Category = StatCategory.Misc,
         };
+        public static readonly ItemStat Variance = new ItemStat {
+            DisplayName = "Variance", DefaultValue = 0, Category = StatCategory.Misc,
+        };
 
         public static readonly DamageType Fire = new DamageType {
             DisplayName = "Fire", ResistanceStat = FireResistance,

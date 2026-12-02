@@ -10,7 +10,7 @@ namespace ChronoDigger.Combat {
                          IncomingDamage, OutgoingDamage,
                          Defence, Wizardry, Warrior;
 
-        public ItemStat ItemLevel;
+        public ItemStat ItemLevel, Variance;
 
         private static CoreStats _instance;
 
@@ -40,6 +40,7 @@ namespace ChronoDigger.Combat {
             Wizardry = SampleStatData.Wizardry,
             Warrior = SampleStatData.Warrior,
             ItemLevel = SampleStatData.ItemLevel,
+            Variance = SampleStatData.Variance,
         };
     }
 }

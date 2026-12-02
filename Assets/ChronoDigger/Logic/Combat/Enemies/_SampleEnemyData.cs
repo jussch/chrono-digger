@@ -9,7 +9,8 @@ namespace ChronoDigger.Combat {
             Stats = new StatProfile<ActorStat>()
                 .Add(Stat.MaxHealth, 20),
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>()
-                .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(5)),
+                .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(5))
+                .Add(Stat.MaxHealth, Stat.Variance, AmountModifier.Raw(1)),
             Actions = new List<ActionDefinition> { SampleActionData.GoblinStab, SampleActionData.GoblinRansack },
         };
 
@@ -18,7 +19,8 @@ namespace ChronoDigger.Combat {
             Stats = new StatProfile<ActorStat>()
                 .Add(Stat.MaxHealth, 35),
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>()
-                .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(7)),
+                .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(7))
+                .Add(Stat.MaxHealth, Stat.Variance, AmountModifier.Raw(2)),
             Actions = new List<ActionDefinition> { SampleActionData.ZombieClaw, SampleActionData.InfectiousBite },
         };
 
@@ -28,7 +30,8 @@ namespace ChronoDigger.Combat {
                 .Add(Stat.MaxHealth, 15)
                 .Add(Stat.Wizardry, 3),
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>()
-                .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(2)),
+                .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(2))
+                .Add(Stat.MaxHealth, Stat.Variance, AmountModifier.Raw(1)),
             Actions = new List<ActionDefinition> { SampleActionData.ShamanFirebolt, SampleActionData.GoblinStab },
         };
     }
