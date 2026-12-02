@@ -5,25 +5,31 @@ using ChronoDigger.Combat;
 
 namespace ChronoDigger.Cli {
     public static class Program {
+        // CLI defaults: tweak these to change pacing. Command-line flags override them.
+        private const int DefaultActionDelayMs = 200;
+        private const int DefaultTickDelayMs = 350;
+        private const int DefaultMaxTicks = 1000;
+
         private static readonly Dictionary<string, Func<int?, Player, CombatEngineParameters>> Encounters =
             new Dictionary<string, Func<int?, Player, CombatEngineParameters>>(StringComparer.OrdinalIgnoreCase) {
                 { "GoblinPair", SampleEncounterData.GoblinPair },
                 { "ZombieAndShaman", SampleEncounterData.ZombieAndShaman },
             };
 
-        private const string Usage =
+        private static readonly string Usage =
             "Usage: ChronoDigger.Cli [--encounter <name> | --encounter-select] [--seed <n>] [--max-ticks <n>]\n" +
             "                        [--action-delay <ms>] [--tick-delay <ms>]\n" +
             "Combats chain, carrying the player's state over, until one is lost or you quit.\n" +
             "--encounter sets the first combat and --encounter-select picks it from a menu; otherwise it's random.\n" +
             "Later combats are random. Reusing a seed replays the same run.\n" +
-            "Delays default to 350ms per action and 800ms between ticks, or 0 when input is piped.";
+            $"Delays default to {DefaultActionDelayMs}ms per action and {DefaultTickDelayMs}ms between ticks, or 0 when input is piped.\n" +
+            $"--max-ticks defaults to {DefaultMaxTicks}.";
 
         public static int Main(string[] args) {
             string encounterName = null;
             bool selectEncounter = false;
             int? seed = null;
-            int maxTicks = 1000;
+            int maxTicks = DefaultMaxTicks;
             int? actionDelay = null;
             int? tickDelay = null;
 
@@ -69,10 +75,10 @@ namespace ChronoDigger.Cli {
 
             int actualSeed = seed ?? new Random().Next();
             Console.WriteLine($"Run seed: {actualSeed}");
-            int defaultActionDelay = echoInput ? 0 : 350;
-            int defaultTickDelay = echoInput ? 0 : 800;
+            int actionDelayMs = actionDelay ?? (echoInput ? 0 : DefaultActionDelayMs);
+            int tickDelayMs = tickDelay ?? (echoInput ? 0 : DefaultTickDelayMs);
             new CombatRun(Encounters, actualSeed, Console.In, Console.Out, echoInput, maxTicks,
-                actionDelay ?? defaultActionDelay, tickDelay ?? defaultTickDelay).Run(encounterName);
+                actionDelayMs, tickDelayMs).Run(encounterName);
             return 0;
         }
 

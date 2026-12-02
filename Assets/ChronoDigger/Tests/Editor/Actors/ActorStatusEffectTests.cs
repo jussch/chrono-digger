@@ -206,10 +206,10 @@ namespace ChronoDigger.Tests {
             var definition = TestStats.StatusEffect((_armor, AmountModifier.Raw(5)));
             definition.BaseTime = 10;
             actor.AddStatusEffect(new StatusEffect(definition));
-            actor.Increment(8);
+            for (int i = 0; i < 8; i++) actor.StartStep();
 
             actor.AddStatusEffect(new StatusEffect(definition));
-            actor.Increment(8);
+            for (int i = 0; i < 8; i++) actor.StartStep();
 
             Assert.AreEqual((Amount)15, actor.Stats.GetValue(_armor));
         }

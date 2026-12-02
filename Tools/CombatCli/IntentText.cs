@@ -12,7 +12,11 @@ namespace ChronoDigger.Cli {
             if (state.IsPlayer(intent.Owner)) return $"{pips} {definition.DisplayName}";
 
             var context = new ActionContext(intent.Owner, intent.Slot, state);
-            return $"{pips} -> {EffectText.For(definition, context)}";
+            var targets = intent.Targets.Resolve(state);
+            string effects = targets.Count == 1
+                ? EffectText.For(definition, context, targets[0])
+                : EffectText.For(definition, context);
+            return $"{pips} -> {effects}";
         }
 
         public static string Pips(Intent intent) => Pips(intent.Windup, intent.TimeRemaining);

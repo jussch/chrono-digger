@@ -19,7 +19,8 @@ namespace ChronoDigger.Combat {
 
         /// <summary>Clamps at the definition's max stacks.</summary>
         public void AddStacks(int stacks) {
-            Stacks = Math.Min(Stacks + stacks, Definition.MaxStacks);
+            Stacks += stacks;
+            if (Definition.HasMaxStacks) Stacks = Math.Min(Stacks, Definition.MaxStacks);
         }
 
         public void Increment(int time) {
