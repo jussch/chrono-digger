@@ -6,7 +6,11 @@ namespace ChronoDigger.Combat {
         public int MaxStacks = 0;
         public int BaseTime = 10;
 
+        public bool UsesStacksAsTime;
+
         public bool StacksMultiplyModifiers;
         public List<StatModifier<ActorStat>> StatModifiers;
+
+        public bool HasMaxStacks => MaxStacks > 0;
     }
 }

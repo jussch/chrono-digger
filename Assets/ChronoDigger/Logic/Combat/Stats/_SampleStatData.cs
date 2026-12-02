@@ -30,6 +30,13 @@ namespace ChronoDigger.Combat {
             DisplayName = "Mana Regen", DefaultValue = 2, Category = StatCategory.Combat,
         };
 
+        public static readonly ActorStat IncomingDamage = new ActorStat() {
+            DisplayName = "Incoming Damage", DefaultValue = 100, Category = StatCategory.Combat,
+        };
+        public static readonly ActorStat OutgoingDamage = new ActorStat() {
+            DisplayName = "Outgoing Damage", DefaultValue = 100, Category = StatCategory.Combat,
+        };
+
         public static readonly ActorStat Defence = new ActorStat {
             DisplayName = "Defence", DefaultValue = 0, Category = StatCategory.Combat,
         };
@@ -63,32 +70,6 @@ namespace ChronoDigger.Combat {
 
         public static readonly DamageType Cold = new DamageType {
             DisplayName = "Cold", ResistanceStat = ColdResistance,
-        };
-
-        public static readonly StatProfile<ActorStat> Player = new StatProfile<ActorStat> {
-            Entries = new List<StatEntry<ActorStat>> {
-                new StatEntry<ActorStat> { Stat = MaxHealth, BaseValue = 60 },
-                new StatEntry<ActorStat> { Stat = Wizardry, BaseValue = 2 },
-            },
-        };
-
-        public static readonly StatProfile<ActorStat> Goblin = new StatProfile<ActorStat> {
-            Entries = new List<StatEntry<ActorStat>> {
-                new StatEntry<ActorStat> { Stat = MaxHealth, BaseValue = 20 },
-            },
-        };
-
-        public static readonly StatProfile<ActorStat> Zombie = new StatProfile<ActorStat> {
-            Entries = new List<StatEntry<ActorStat>> {
-                new StatEntry<ActorStat> { Stat = MaxHealth, BaseValue = 35 },
-            },
-        };
-
-        public static readonly StatProfile<ActorStat> GoblinShaman = new StatProfile<ActorStat> {
-            Entries = new List<StatEntry<ActorStat>> {
-                new StatEntry<ActorStat> { Stat = MaxHealth, BaseValue = 15 },
-                new StatEntry<ActorStat> { Stat = Wizardry, BaseValue = 3 },
-            },
         };
     }
 }

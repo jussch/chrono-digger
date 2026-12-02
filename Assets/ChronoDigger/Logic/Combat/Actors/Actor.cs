@@ -53,6 +53,11 @@ namespace ChronoDigger.Combat {
             Controller.Bind(this);
         }
 
+        public void StartStep() {
+            _state.Increment(1);
+            IncrementStatusEffects(1);
+        }
+
         public void Increment(int time) {
             foreach (var slot in Actions.Slots) {
                 slot.AdvanceCooldown(time);
@@ -61,9 +66,7 @@ namespace ChronoDigger.Combat {
         }
 
         public void EndStep() {
-            _state.Increment(1);
             IncrementRegen(1);
-            IncrementStatusEffects(1);
         }
 
         /**
@@ -188,7 +191,7 @@ namespace ChronoDigger.Combat {
             for (int i = _state.StatusEffects.Count - 1; i >= 0; i--) {
                 var statusEffect = _state.StatusEffects[i];
                 statusEffect.Increment(time);
-                if (statusEffect.IsExpired()) RemoveStatusEffect(statusEffect);
+                if (statusEffect.IsExpired) RemoveStatusEffect(statusEffect);
             }
         }
 

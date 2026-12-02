@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ChronoDigger.Combat {
     // Wrapper for a list of actions to provider
@@ -7,5 +8,11 @@ namespace ChronoDigger.Combat {
     [Serializable]
     public class ActionProvider {
         public List<ActionDefinition> Definitions;
+
+        public static implicit operator ActionProvider(List<ActionDefinition> actions) => From(actions);
+        public static implicit operator ActionProvider(ActionDefinition[] actions) => From(actions);
+        
+        public static ActionProvider From(IEnumerable<ActionDefinition> actions) =>
+            new ActionProvider() { Definitions = actions.ToList() };
     }
 }

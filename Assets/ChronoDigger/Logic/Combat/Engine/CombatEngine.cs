@@ -78,7 +78,8 @@ namespace ChronoDigger.Combat {
                     _inTick = false;
                     return;
                 }
-                
+
+                ProcessStartStep();
                 State.Increment(1);
                 _currentActor = 0;
                 _inTick = true;
@@ -97,6 +98,13 @@ namespace ChronoDigger.Combat {
             ActorProcessed?.Invoke(actor);
             FireIfReady(actor);
             _currentActor++;
+        }
+
+        private void ProcessStartStep() {
+            foreach (var actor in State.Actors) {
+                if (actor.IsDead) continue;
+                actor.StartStep();
+            }
         }
 
         private void ProcessEndStep() {

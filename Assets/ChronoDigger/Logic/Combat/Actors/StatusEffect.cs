@@ -23,7 +23,11 @@ namespace ChronoDigger.Combat {
         }
 
         public void Increment(int time) {
-            TimeLeft -= time;
+            if (UsesStacksAsTime) {
+                Stacks -= time;
+            } else {
+                TimeLeft -= time;
+            }
         }
 
         public void Reload() {
@@ -52,6 +56,7 @@ namespace ChronoDigger.Combat {
             statTable.Calculate();
         }
 
-        public bool IsExpired() => TimeLeft <= 0;
+        public bool IsExpired => UsesStacksAsTime ? (Stacks <= 0) : (TimeLeft <= 0);
+        public bool UsesStacksAsTime => Definition.UsesStacksAsTime;
     }
 }

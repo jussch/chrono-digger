@@ -21,6 +21,17 @@ namespace ChronoDigger.Combat {
         public AmountModifier GetFullModifier(Amount sourceValue) => Modifier.MultiplyScalar(GetMultiplier(sourceValue));
 
         private int ClampFraction() => Math.Max(1, Fraction);
-        private int ClampMultiplier(int mult) => MaxMultiplier > 0 ? Math.Min(mult, MaxMultiplier) : mult;
+        private int ClampMultiplier(int mult) => HasMaxMultiplier ? Math.Min(mult, MaxMultiplier) : mult;
+
+        public bool HasMaxMultiplier => MaxMultiplier > 0;
+
+        public static StatModifier<TStat> Create(TStat stat, AmountModifier modifier, int fraction = 0, int maxMultiplier = 0) {
+            return new StatModifier<TStat>() {
+                Stat = stat,
+                Modifier = modifier,
+                Fraction = fraction,
+                MaxMultiplier = maxMultiplier,
+            };
+        }
     }
 }
