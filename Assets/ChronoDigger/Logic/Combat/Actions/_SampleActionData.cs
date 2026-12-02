@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Marple.Core;
 
 namespace ChronoDigger.Combat {
     /// <summary>Stand-in for action assets. The only place that constructs action definitions.</summary>
@@ -8,17 +9,27 @@ namespace ChronoDigger.Combat {
          */
         public static readonly ParameterDefinition DamageParam = new ParameterDefinition();
         public static readonly ParameterDefinition BlockParam = new ParameterDefinition();
+        public static readonly ParameterDefinition EffectParam = new ParameterDefinition();
 
         /**
          * Statuses
          */
-        public static readonly StatusEffectDefinition Vulnerable = new StatusEffectDefinition() {
+        public static readonly StatusEffectDefinition VulnerableState = new StatusEffectDefinition() {
             DisplayName = "Vulnerable",
             BaseTime = 0,
             UsesStacksAsTime = true,
             StacksMultiplyModifiers = false,
             StatModifiers = new List<StatModifier<ActorStat>> {
-                // Fill me in!
+                StatModifier<ActorStat>.Create(Stat.IncomingDamage, AmountModifier.Diminishing(0.5))
+            },
+        };
+        public static readonly StatusEffectDefinition WeakState = new StatusEffectDefinition() {
+            DisplayName = "Weak",
+            BaseTime = 0,
+            UsesStacksAsTime = true,
+            StacksMultiplyModifiers = false,
+            StatModifiers = new List<StatModifier<ActorStat>> {
+                StatModifier<ActorStat>.Create(Stat.OutgoingDamage, AmountModifier.Stacking(-0.3))
             },
         };
 
@@ -45,6 +56,16 @@ namespace ChronoDigger.Combat {
             Targeting = new SelfTargeting(),
             Effects = {
                 new GainTemporaryStateValueEffect() { ValueType = ActorStateValues.Block, Value = BlockParam, Time = 5 }
+            },
+        };
+
+        public static readonly ActionDefinition ShieldBash = new ActionDefinition {
+            DisplayName = "Shield Bash", Windup = 2, Cooldown = 12,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(EffectParam, 5, 1),
+            Targeting = new SingleActorTargeting { Range = 1 },
+            Effects = {
+                new ApplyStatusEffect() { StatusEffectDefinition = VulnerableState, Stacks = EffectParam },
+                new ApplyStatusEffect() { StatusEffectDefinition = WeakState, Stacks = EffectParam },
             },
         };
 
@@ -92,9 +113,12 @@ namespace ChronoDigger.Combat {
         };
 
         public static readonly ActionDefinition InfectiousBite = new ActionDefinition {
-            DisplayName = "Infectious Bite", Windup = 4, Cooldown = 3,
+            DisplayName = "Infectious Bite", Windup = 4, Cooldown = 5,
             Targeting = new SingleActorTargeting { Range = 1 },
-            Effects = { new DamageEffect { Value = 8 } },
+            Effects = {
+                new DamageEffect { Value = 6 },
+                new ApplyStatusEffect { StatusEffectDefinition = VulnerableState, Stacks = 6 },
+            },
         };
 
         public static readonly ActionDefinition ShamanFirebolt = new ActionDefinition {
@@ -105,6 +129,6 @@ namespace ChronoDigger.Combat {
 
         /// <summary>What a sword grants: Swing and Parry.</summary>
         public static readonly ActionDefinition[] SwordActions = { SwingSword, Parry };
-        public static readonly ActionDefinition[] ShieldActions = { SwingSword, Parry };
+        public static readonly ActionDefinition[] ShieldActions = { Guard, ShieldBash };
     }
 }

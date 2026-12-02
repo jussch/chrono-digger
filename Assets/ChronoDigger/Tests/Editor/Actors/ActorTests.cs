@@ -110,11 +110,11 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
-        public void Increment_TemporaryValueExpires_RemovesIt() {
+        public void StartStep_TemporaryValueExpires_RemovesIt() {
             var actor = CreateActor();
             actor.GainTemporaryValue(ActorStateValues.Block, 3, 2);
 
-            actor.Increment(2);
+            for (int i = 0; i < 2; i++) actor.StartStep();
 
             Assert.AreEqual(0, actor.Block);
         }

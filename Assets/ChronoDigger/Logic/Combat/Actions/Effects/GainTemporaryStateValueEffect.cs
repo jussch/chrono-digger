@@ -11,6 +11,7 @@ namespace ChronoDigger.Combat {
             target.GainTemporaryValue(ValueType, Value.GetValue(context).ToInt(), Time.GetValue(context).ToInt());
         }
 
+        public override string GetEffectText(ActionContext context, Actor target) => GetEffectText(context);
         public override string GetEffectText(ActionContext context) =>
             $"Gain {Value.GetValue(context).ToInt()} {ValueType} for {Time.GetValue(context).ToInt()} turns";
     }

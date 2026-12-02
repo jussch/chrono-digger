@@ -44,7 +44,7 @@ namespace ChronoDigger.Tests {
         public static ParameterProfile ParameterProfile(params (ParameterDefinition parameter, double value)[] entries) {
             var profile = new ParameterProfile { Parameters = new List<ParameterProfile.Entry>() };
             foreach (var (parameter, value) in entries)
-                profile.Parameters.Add(new ParameterProfile.Entry { Parameter = parameter, BaseValue = value });
+                profile.Parameters.Add(new ParameterProfile.Entry(parameter, value));
             return profile;
         }
 

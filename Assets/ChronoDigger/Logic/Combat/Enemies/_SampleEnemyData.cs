@@ -33,7 +33,7 @@ namespace ChronoDigger.Combat {
             DisplayName = "Zombie",
             Stats = ZombieStats,
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>(),
-            Actions = new List<ActionDefinition> { SampleActionData.ZombieClaw },
+            Actions = new List<ActionDefinition> { SampleActionData.ZombieClaw, SampleActionData.InfectiousBite },
         };
 
         public static readonly EnemyDefinition GoblinShaman = new EnemyDefinition {

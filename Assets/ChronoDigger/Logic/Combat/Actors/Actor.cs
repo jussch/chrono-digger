@@ -126,15 +126,23 @@ namespace ChronoDigger.Combat {
         }
 
         public void TakeDamage(DamageInfo damageInfo) {
-            Amount damage = ProcessIncomingDamage(damageInfo.Value, damageInfo);
+            Amount damage = ModifyIncomingDamage(damageInfo.Value, damageInfo);
             ApplyDamage(damage.ToInt(), damageInfo);
         }
 
-        private Amount ProcessIncomingDamage(Amount damage, DamageInfo damageInfo) {
+        public Amount ModifyOutgoingDamage(Amount damage) {
+            damage *= Stats.Get(Stat.OutgoingDamage).AsPercent();
+
+            return damage;
+        }
+
+        public Amount ModifyIncomingDamage(Amount damage, DamageInfo damageInfo) {
             if (!damageInfo.HasFlags(DamageFlags.IgnoreResistances) && damageInfo.Type != null) {
                 // Process resistance math
                 damage = DamageMath.ApplyResistance(damage, Stats.GetValue(damageInfo.Type.ResistanceStat));
             }
+
+            damage *= Stats.Get(Stat.IncomingDamage).AsPercent();
 
             return damage;
         }

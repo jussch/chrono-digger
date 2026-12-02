@@ -10,5 +10,6 @@ namespace ChronoDigger.Tests {
         }
 
         public override string GetEffectText(ActionContext context) => "Recording";
+        public override string GetEffectText(ActionContext context, Actor target) => GetEffectText(context);
     }
 }

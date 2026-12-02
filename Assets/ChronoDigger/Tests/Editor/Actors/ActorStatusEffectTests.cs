@@ -123,36 +123,36 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
-        public void Increment_BeforeExpiry_KeepsModifier() {
+        public void StartStep_BeforeExpiry_KeepsModifier() {
             var actor = CreateActor(TestStats.Profile());
             var effect = ArmorBuff(5, baseTime: 10);
             actor.AddStatusEffect(effect);
 
-            actor.Increment(9);
+            for (int i = 0; i < 9; i++) actor.StartStep();
 
             Assert.AreEqual((Amount)15, actor.Stats.GetValue(_armor));
             CollectionAssert.Contains(actor.StatusEffects, effect);
         }
 
         [Test]
-        public void Increment_PastExpiry_RemovesEffectAndRestoresStat() {
+        public void StartStep_PastExpiry_RemovesEffectAndRestoresStat() {
             var actor = CreateActor(TestStats.Profile());
             var effect = ArmorBuff(5, baseTime: 10);
             actor.AddStatusEffect(effect);
 
-            actor.Increment(10);
+            for (int i = 0; i < 10; i++) actor.StartStep();
 
             Assert.AreEqual((Amount)10, actor.Stats.GetValue(_armor));
             CollectionAssert.DoesNotContain(actor.StatusEffects, effect);
         }
 
         [Test]
-        public void Increment_EffectsWithDifferentDurations_ExpireSeparately() {
+        public void StartStep_EffectsWithDifferentDurations_ExpireSeparately() {
             var actor = CreateActor(TestStats.Profile());
             actor.AddStatusEffect(ArmorBuff(5, baseTime: 5));
             actor.AddStatusEffect(ArmorBuff(3, baseTime: 10));
 
-            actor.Increment(5);
+            for (int i = 0; i < 5; i++) actor.StartStep();
 
             Assert.AreEqual((Amount)13, actor.Stats.GetValue(_armor));
             Assert.AreEqual(1, actor.StatusEffects.Count);

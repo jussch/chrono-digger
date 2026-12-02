@@ -105,10 +105,10 @@ namespace ChronoDigger.Tests {
             var effect = new StatusEffect(definition);
 
             effect.Increment(9);
-            Assert.IsFalse(effect.IsExpired());
+            Assert.IsFalse(effect.IsExpired);
 
             effect.Increment(1);
-            Assert.IsTrue(effect.IsExpired());
+            Assert.IsTrue(effect.IsExpired);
         }
     }
 }

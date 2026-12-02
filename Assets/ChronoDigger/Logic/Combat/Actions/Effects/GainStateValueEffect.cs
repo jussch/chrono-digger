@@ -10,6 +10,7 @@ namespace ChronoDigger.Combat {
             target.ChangeStateValue(ValueType, Value.GetValue(context).ToInt());
         }
 
+        public override string GetEffectText(ActionContext context, Actor target) => GetEffectText(context);
         public override string GetEffectText(ActionContext context) =>
             $"Gain {Value.GetValue(context).ToInt()} {ValueType}";
     }

@@ -6,7 +6,7 @@ namespace ChronoDigger.Combat {
     public static class SamplePlayerData {
         public static readonly StatProfile<ActorStat> PlayerStats = new StatProfile<ActorStat> {
             Entries = new List<StatEntry<ActorStat>> {
-                new StatEntry<ActorStat> { Stat = Stat.MaxHealth, BaseValue = 60 },
+                new StatEntry<ActorStat> { Stat = Stat.MaxHealth, BaseValue = 80 },
                 new StatEntry<ActorStat> { Stat = Stat.Wizardry, BaseValue = 2 },
             },
         };

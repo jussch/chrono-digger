@@ -12,6 +12,7 @@ namespace ChronoDigger.Combat {
             target.AddStatusEffect(status);
         }
 
+        public override string GetEffectText(ActionContext context, Actor target) => GetEffectText(context); 
         public override string GetEffectText(ActionContext context) => $"{Stacks.GetValue(context).ToInt()} {StatusEffectDefinition.DisplayName}";
     }
 }
