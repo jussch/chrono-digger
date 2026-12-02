@@ -18,7 +18,7 @@ namespace ChronoDigger.Combat {
         public ParameterTable Tabulate(StatTable<ActorStat> actorStats, StatTable<ItemStat> itemStats)
             => new ParameterTable(this, actorStats, itemStats);
 
-        public ParameterProfile ConstructAdd(Entry entry) {
+        public ParameterProfile Add(Entry entry) {
             Parameters.Add(entry);
             return this;
         }
@@ -49,18 +49,33 @@ namespace ChronoDigger.Combat {
 
                 return this;
             }
+
+            public Entry AddModifier(StatModifier<ItemStat> modifier) {
+                ItemStatModifiers.Add(modifier);
+                return this;
+            }
+
+            public Entry AddModifier(StatModifier<ActorStat> modifier) {
+                ActorStatModifiers.Add(modifier);
+                return this;
+            }
         }
 
         /**
          * Statics
          */
-        public static ParameterProfile QuickProfile(ParameterDefinition definition, double value, StatDefinition stat,
-            AmountModifier modifier) {
-            return new ParameterProfile().ConstructAdd(new Entry(definition, value).AddModifier(stat, modifier));
+        public static ParameterProfile QuickProfile(ParameterDefinition definition, double value,
+            StatModifier<ItemStat> modifier) {
+            return new ParameterProfile().Add(new Entry(definition, value).AddModifier(modifier));
         }
 
-        public static ParameterProfile LevelBonusProfile(ParameterDefinition definition, double value, double mod) {
-            return QuickProfile(definition, value, Stat.ItemLevel, AmountModifier.Raw(mod));
+        public static ParameterProfile QuickProfile(ParameterDefinition definition, double value,
+            StatModifier<ActorStat> modifier) {
+            return new ParameterProfile().Add(new Entry(definition, value).AddModifier(modifier));
+        }
+
+        public static ParameterProfile LevelBonusProfile(ParameterDefinition definition, double value, double mod, int fraction = 0) {
+            return QuickProfile(definition, value, StatModifier<ItemStat>.Create(Stat.ItemLevel, AmountModifier.Raw(mod), fraction));
         }
     }
 }

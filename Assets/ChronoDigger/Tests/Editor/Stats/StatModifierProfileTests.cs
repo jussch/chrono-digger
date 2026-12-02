@@ -69,5 +69,20 @@ namespace ChronoDigger.Tests {
 
             Assert.AreEqual((Amount)8, actor.GetValue(_defence));
         }
+
+        [Test]
+        public void Add_Chained_AddsEntryPerCall() {
+            var profile = new StatModifierProfile<ItemStat, ActorStat>()
+                .Add(_attack, _level, AmountModifier.Raw(2))
+                .Add(_defence, _level, AmountModifier.Raw(1), fraction: 2);
+            var actor = new StatTable<ActorStat>();
+            var item = new StatTable<ItemStat>(TestStats.ItemProfile((_level, 3)));
+
+            profile.Apply(actor, item, new Source());
+
+            Assert.AreEqual(2, profile.Entries.Count);
+            Assert.AreEqual((Amount)16, actor.GetValue(_attack));
+            Assert.AreEqual((Amount)1, actor.GetValue(_defence));
+        }
     }
 }

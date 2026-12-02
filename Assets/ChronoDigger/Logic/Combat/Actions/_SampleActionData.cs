@@ -96,35 +96,40 @@ namespace ChronoDigger.Combat {
          */
         public static readonly ActionDefinition GoblinStab = new ActionDefinition {
             DisplayName = "Goblin Stab", Windup = 2, Cooldown = 0,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 4, 1),
             Targeting = new SingleActorTargeting { Range = 1 },
-            Effects = { new DamageEffect { Value = 4 } },
+            Effects = { new DamageEffect { Value = DamageParam } },
         };
 
         public static readonly ActionDefinition GoblinRansack = new ActionDefinition {
             DisplayName = "Goblin Ransack", Windup = 5, Cooldown = 0,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 3, 1, 2),
             Targeting = new SingleActorTargeting { Range = 1 },
-            Effects = { new DamageEffect { Value = 3, Repeats = 4} },
+            Effects = { new DamageEffect { Value = DamageParam, Repeats = 4} },
         };
 
         public static readonly ActionDefinition ZombieClaw = new ActionDefinition {
             DisplayName = "Zombie Claw", Windup = 3, Cooldown = 0,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 8, 2),
             Targeting = new SingleActorTargeting { Range = 1 },
-            Effects = { new DamageEffect { Value = 8 } },
+            Effects = { new DamageEffect { Value = DamageParam } },
         };
 
         public static readonly ActionDefinition InfectiousBite = new ActionDefinition {
             DisplayName = "Infectious Bite", Windup = 4, Cooldown = 5,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 6, 2),
             Targeting = new SingleActorTargeting { Range = 1 },
             Effects = {
-                new DamageEffect { Value = 6 },
+                new DamageEffect { Value = DamageParam },
                 new ApplyStatusEffect { StatusEffectDefinition = VulnerableState, Stacks = 6 },
             },
         };
 
         public static readonly ActionDefinition ShamanFirebolt = new ActionDefinition {
             DisplayName = "Shaman Firebolt", Windup = 5, Cooldown = 2,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 10, 3),
             Targeting = new SingleActorTargeting { Range = 4 },
-            Effects = { new DamageEffect { Value = 10, DamageDescriptor = SampleStatData.Fire } },
+            Effects = { new DamageEffect { Value = DamageParam, DamageDescriptor = SampleStatData.Fire } },
         };
 
         /// <summary>What a sword grants: Swing and Parry.</summary>

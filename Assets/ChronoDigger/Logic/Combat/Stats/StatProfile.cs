@@ -12,5 +12,11 @@ namespace ChronoDigger.Combat {
         // Odin: [TableList] for a compact grid, and
         // [ValidateInput(...)] flagging null and duplicate stats (StatTable throws on both).
         public List<StatEntry<TStat>> Entries = new List<StatEntry<TStat>>();
+
+        /// <summary>Adds an override for <paramref name="stat"/>. Returns this profile so calls can be chained.</summary>
+        public StatProfile<TStat> Add(TStat stat, double baseValue) {
+            Entries.Add(new StatEntry<TStat> { Stat = stat, BaseValue = baseValue });
+            return this;
+        }
     }
 }

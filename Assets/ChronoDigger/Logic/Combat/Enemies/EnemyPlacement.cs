@@ -5,5 +5,6 @@ namespace ChronoDigger.Combat {
     public class EnemyPlacement {
         public EnemyDefinition Enemy;
         public GridPos Position;
+        public SlotState SlotState;
     }
 }

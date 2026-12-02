@@ -4,13 +4,6 @@ using System.Collections.Generic;
 namespace ChronoDigger.Combat {
     /// <summary>Stand-in for player gear assets. The only place that constructs spell and equipment definitions.</summary>
     public static class SamplePlayerData {
-        public static readonly StatProfile<ActorStat> PlayerStats = new StatProfile<ActorStat> {
-            Entries = new List<StatEntry<ActorStat>> {
-                new StatEntry<ActorStat> { Stat = Stat.MaxHealth, BaseValue = 80 },
-                new StatEntry<ActorStat> { Stat = Stat.Wizardry, BaseValue = 2 },
-            },
-        };
-
         public static readonly EquipmentDefinition Sword = new EquipmentDefinition {
             DisplayName = "Sword",
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>(),
@@ -29,7 +22,9 @@ namespace ChronoDigger.Combat {
         /// <summary>A fresh player with a sword and fireball, starting from full stats.</summary>
         public static Player CreatePlayer() => new Player {
             DisplayName = "Player",
-            StartingStats = PlayerStats,
+            StartingStats = new StatProfile<ActorStat>()
+                .Add(Stat.MaxHealth, 80)
+                .Add(Stat.Wizardry, 2),
             Spells = new List<SpellInstance> { 
                 SpellInstance.Create(Fireball),
                 SpellInstance.Create(IceBlast),

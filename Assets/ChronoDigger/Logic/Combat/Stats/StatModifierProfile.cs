@@ -13,6 +13,18 @@ namespace ChronoDigger.Combat {
             where TTarget : StatDefinition<TTarget> {
         public List<Entry> Entries = new List<Entry>();
 
+        /// <summary>Adds an entry modifying <paramref name="target"/>. Returns this profile so calls can be chained.</summary>
+        public StatModifierProfile<TSource, TTarget> Add(TTarget target, params StatModifier<TSource>[] modifiers) {
+            Entries.Add(new Entry { Target = target, Modifiers = new List<StatModifier<TSource>>(modifiers) });
+            return this;
+        }
+
+        /// <summary>Adds an entry applying <paramref name="modifier"/> to <paramref name="target"/> per point of <paramref name="source"/>.</summary>
+        public StatModifierProfile<TSource, TTarget> Add(TTarget target, TSource source, AmountModifier modifier,
+                int fraction = 0, int maxMultiplier = 0) {
+            return Add(target, StatModifier<TSource>.Create(source, modifier, fraction, maxMultiplier));
+        }
+
         /// <param name="source">Keys and describes every modifier added, so it must be unique per application.</param>
         public void Apply(StatTable<TTarget> targetTable, StatTable<TSource> sourceTable, IDescribable source) {
             int key = 0;

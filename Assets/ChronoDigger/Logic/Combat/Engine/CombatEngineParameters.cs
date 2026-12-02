@@ -10,6 +10,7 @@ namespace ChronoDigger.Combat {
         public List<EnemyPlacement> Enemies;
         /// <summary>Seeds the combat's random choices. Null picks a random seed.</summary>
         public int? Seed;
+        public int EnemyLevelBonus;
 
         public IEnumerable<Actor> CreatePlayerActors() => Players.Select(player => {
             var actor = Actor.CreateFrom(player);
@@ -18,7 +19,9 @@ namespace ChronoDigger.Combat {
         });
 
         public IEnumerable<Actor> CreateEnemyActors() => Enemies.Select(placement => {
-            var actor = Actor.CreateFrom(EnemyInstance.Create(placement.Enemy));
+            var slotState = placement.SlotState.Clone();
+            slotState.LevelUp(EnemyLevelBonus);
+            var actor = Actor.CreateFrom(EnemyInstance.Create(placement.Enemy, slotState));
             actor.Position = placement.Position;
             return actor;
         });

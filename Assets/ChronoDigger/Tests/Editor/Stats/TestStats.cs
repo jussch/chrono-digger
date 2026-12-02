@@ -30,11 +30,8 @@ namespace ChronoDigger.Tests {
         public static StatModifierProfile<ItemStat, ActorStat> ModifierProfile(
                 params (ActorStat target, StatModifier<ItemStat>[] modifiers)[] entries) {
             var profile = new StatModifierProfile<ItemStat, ActorStat>();
-            foreach (var (target, modifiers) in entries) {
-                profile.Entries.Add(new StatModifierProfile<ItemStat, ActorStat>.Entry {
-                    Target = target, Modifiers = new List<StatModifier<ItemStat>>(modifiers),
-                });
-            }
+            foreach (var (target, modifiers) in entries)
+                profile.Add(target, modifiers);
             return profile;
         }
 
@@ -65,9 +62,9 @@ namespace ChronoDigger.Tests {
 
         private static StatProfile<TStat> Profile<TStat>((TStat stat, double value)[] overrides)
                 where TStat : StatDefinition<TStat> {
-            var profile = new StatProfile<TStat> { Entries = new List<StatEntry<TStat>>() };
+            var profile = new StatProfile<TStat>();
             foreach (var (stat, value) in overrides)
-                profile.Entries.Add(new StatEntry<TStat> { Stat = stat, BaseValue = value });
+                profile.Add(stat, value);
             return profile;
         }
     }

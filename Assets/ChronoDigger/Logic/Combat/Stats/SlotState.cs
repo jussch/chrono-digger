@@ -14,5 +14,11 @@ namespace ChronoDigger.Combat {
         public void LevelUp(int levels = 1) {
             Level += levels;
         }
+
+        public SlotState Clone() {
+            return new SlotState() {
+                Level = Level,
+            };
+        }
     }
 }

@@ -20,5 +20,14 @@ namespace ChronoDigger.Combat {
             Definition.StatModifiers.Apply(statTable, SlotState.BuildStatTable(), this);
             return statTable;
         }
+
+        /**
+         * Statics
+         */
+        public static EnemyInstance Create(EnemyDefinition definition, SlotState passedState) {
+            var inst = Create(definition);
+            inst.SlotState = passedState;
+            return inst;
+        }
     }
 }
