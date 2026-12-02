@@ -91,6 +91,10 @@ namespace ChronoDigger.Combat {
             TemporaryValues.Increment(steps);
         }
 
+        public void RemoveExpired() {
+            TemporaryValues.RemoveExpired();
+        }
+
         public ActorState Clone() => new ActorState(this);
     }
 }

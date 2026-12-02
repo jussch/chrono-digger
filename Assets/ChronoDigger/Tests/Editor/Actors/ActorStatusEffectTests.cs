@@ -123,39 +123,76 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
-        public void StartStep_BeforeExpiry_KeepsModifier() {
+        public void EndStep_BeforeExpiry_KeepsModifier() {
             var actor = CreateActor(TestStats.Profile());
             var effect = ArmorBuff(5, baseTime: 10);
             actor.AddStatusEffect(effect);
 
-            for (int i = 0; i < 9; i++) actor.StartStep();
+            RunTicks(actor, 9);
 
             Assert.AreEqual((Amount)15, actor.Stats.GetValue(_armor));
             CollectionAssert.Contains(actor.StatusEffects, effect);
         }
 
         [Test]
-        public void StartStep_PastExpiry_RemovesEffectAndRestoresStat() {
+        public void StartStep_ReachesZero_KeepsModifierUntilEndStep() {
+            var actor = CreateActor(TestStats.Profile());
+            var effect = ArmorBuff(5, baseTime: 10);
+            actor.AddStatusEffect(effect);
+            RunTicks(actor, 9);
+
+            actor.StartStep();
+
+            Assert.AreEqual(0, effect.TimeLeft);
+            Assert.AreEqual((Amount)15, actor.Stats.GetValue(_armor));
+            CollectionAssert.Contains(actor.StatusEffects, effect);
+        }
+
+        [Test]
+        public void EndStep_DurationRunsOut_RemovesEffectAndRestoresStat() {
             var actor = CreateActor(TestStats.Profile());
             var effect = ArmorBuff(5, baseTime: 10);
             actor.AddStatusEffect(effect);
 
-            for (int i = 0; i < 10; i++) actor.StartStep();
+            RunTicks(actor, 10);
 
             Assert.AreEqual((Amount)10, actor.Stats.GetValue(_armor));
             CollectionAssert.DoesNotContain(actor.StatusEffects, effect);
         }
 
         [Test]
-        public void StartStep_EffectsWithDifferentDurations_ExpireSeparately() {
+        public void EndStep_AppliedMidTick_LastsFullDurationAfterThatTick() {
+            var actor = CreateActor(TestStats.Profile());
+            var effect = ArmorBuff(5, baseTime: 5);
+            actor.StartStep();
+            actor.AddStatusEffect(effect);
+            actor.EndStep();
+
+            RunTicks(actor, 4);
+            actor.StartStep();
+            Assert.AreEqual((Amount)15, actor.Stats.GetValue(_armor));
+
+            actor.EndStep();
+            CollectionAssert.DoesNotContain(actor.StatusEffects, effect);
+        }
+
+        [Test]
+        public void EndStep_EffectsWithDifferentDurations_ExpireSeparately() {
             var actor = CreateActor(TestStats.Profile());
             actor.AddStatusEffect(ArmorBuff(5, baseTime: 5));
             actor.AddStatusEffect(ArmorBuff(3, baseTime: 10));
 
-            for (int i = 0; i < 5; i++) actor.StartStep();
+            RunTicks(actor, 5);
 
             Assert.AreEqual((Amount)13, actor.Stats.GetValue(_armor));
             Assert.AreEqual(1, actor.StatusEffects.Count);
+        }
+
+        private static void RunTicks(Actor actor, int ticks) {
+            for (int i = 0; i < ticks; i++) {
+                actor.StartStep();
+                actor.EndStep();
+            }
         }
 
         private static StatusEffectDefinition StackingArmorBuff(ActorStat stat, int perStack, int maxStacks = 5) {
@@ -206,10 +243,10 @@ namespace ChronoDigger.Tests {
             var definition = TestStats.StatusEffect((_armor, AmountModifier.Raw(5)));
             definition.BaseTime = 10;
             actor.AddStatusEffect(new StatusEffect(definition));
-            for (int i = 0; i < 8; i++) actor.StartStep();
+            RunTicks(actor, 8);
 
             actor.AddStatusEffect(new StatusEffect(definition));
-            for (int i = 0; i < 8; i++) actor.StartStep();
+            RunTicks(actor, 8);
 
             Assert.AreEqual((Amount)15, actor.Stats.GetValue(_armor));
         }

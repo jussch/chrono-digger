@@ -110,11 +110,26 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
-        public void StartStep_TemporaryValueExpires_RemovesIt() {
+        public void StartStep_TemporaryValueReachesZero_KeepsItUntilEndStep() {
+            var actor = CreateActor();
+            actor.GainTemporaryValue(ActorStateValues.Block, 3, 2);
+            actor.StartStep();
+            actor.EndStep();
+
+            actor.StartStep();
+
+            Assert.AreEqual(3, actor.Block);
+        }
+
+        [Test]
+        public void EndStep_TemporaryValueExpires_RemovesIt() {
             var actor = CreateActor();
             actor.GainTemporaryValue(ActorStateValues.Block, 3, 2);
 
-            for (int i = 0; i < 2; i++) actor.StartStep();
+            for (int i = 0; i < 2; i++) {
+                actor.StartStep();
+                actor.EndStep();
+            }
 
             Assert.AreEqual(0, actor.Block);
         }

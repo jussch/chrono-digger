@@ -84,6 +84,7 @@ namespace ChronoDigger.Tests {
             state.TemporaryValues.AddTimedValue(ActorStateValues.Block, 3, 2);
 
             state.Increment(2);
+            state.RemoveExpired();
 
             Assert.AreEqual(5, state.Block);
         }

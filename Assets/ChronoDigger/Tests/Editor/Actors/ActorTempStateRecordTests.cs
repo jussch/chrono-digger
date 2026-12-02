@@ -38,58 +38,70 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
-        public void Increment_ReachesTimeLeft_RemovesEntry() {
+        public void Increment_ReachesTimeLeft_KeepsEntry() {
             var record = new ActorTempStateRecord();
             record.AddTimedValue(ActorStateValues.Block, 5, 3);
 
             record.Increment(3);
 
+            Assert.AreEqual(5, record.GetTotalValue(ActorStateValues.Block));
+        }
+
+        [Test]
+        public void RemoveExpired_ReachedTimeLeft_RemovesEntry() {
+            var record = new ActorTempStateRecord();
+            record.AddTimedValue(ActorStateValues.Block, 5, 3);
+            record.Increment(3);
+
+            record.RemoveExpired();
+
             Assert.AreEqual(0, record.GetTotalValue(ActorStateValues.Block));
         }
 
         [Test]
-        public void Increment_PastTimeLeft_RemovesEntry() {
+        public void RemoveExpired_PastTimeLeft_RemovesEntry() {
             var record = new ActorTempStateRecord();
             record.AddTimedValue(ActorStateValues.Block, 5, 3);
-
             record.Increment(10);
 
+            record.RemoveExpired();
+
             Assert.AreEqual(0, record.GetTotalValue(ActorStateValues.Block));
         }
 
         [Test]
-        public void Increment_RepeatedSteps_Accumulate() {
+        public void RemoveExpired_TimeLeft_KeepsEntry() {
             var record = new ActorTempStateRecord();
             record.AddTimedValue(ActorStateValues.Block, 5, 3);
+            record.Increment(2);
 
-            record.Increment(1);
-            record.Increment(1);
+            record.RemoveExpired();
+
             Assert.AreEqual(5, record.GetTotalValue(ActorStateValues.Block));
-
-            record.Increment(1);
-            Assert.AreEqual(0, record.GetTotalValue(ActorStateValues.Block));
         }
 
         [Test]
-        public void Increment_MixedTimes_RemovesOnlyExpired() {
+        public void RemoveExpired_MixedTimes_RemovesOnlyExpired() {
             var record = new ActorTempStateRecord();
             record.AddTimedValue(ActorStateValues.Block, 5, 1);
             record.AddTimedValue(ActorStateValues.Block, 7, 4);
             record.AddTimedValue(ActorStateValues.Block, 2, 2);
-
             record.Increment(2);
+
+            record.RemoveExpired();
 
             Assert.AreEqual(7, record.GetTotalValue(ActorStateValues.Block));
         }
 
         [Test]
-        public void Increment_SeveralStateValues_ExpiresEach() {
+        public void RemoveExpired_SeveralStateValues_ExpiresEach() {
             var record = new ActorTempStateRecord();
             record.AddTimedValue(ActorStateValues.Block, 5, 1);
             record.AddTimedValue(ActorStateValues.Mana, 3, 1);
             record.AddTimedValue(ActorStateValues.Mana, 4, 5);
-
             record.Increment(1);
+
+            record.RemoveExpired();
 
             Assert.AreEqual(0, record.GetTotalValue(ActorStateValues.Block));
             Assert.AreEqual(4, record.GetTotalValue(ActorStateValues.Mana));
@@ -168,6 +180,7 @@ namespace ChronoDigger.Tests {
 
             record.SpendAndReturn(ActorStateValues.Block, 3);
             record.Increment(2);
+            record.RemoveExpired();
 
             Assert.AreEqual(8, record.GetTotalValue(ActorStateValues.Block));
         }

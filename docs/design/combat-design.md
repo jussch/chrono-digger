@@ -28,6 +28,11 @@ The mechanical premise is that:
     - Losses (damage, block absorbing a hit, action costs) spend temporary amounts first, soonest-expiring first, then base.
     - Each temporary amount expires after its time runs out, counting down 1 per tick like cooldowns.
     - Max Health and Max Mana cap the total, so temporary health or mana only fills what's missing. Healing can't push the total past max either.
+- Durations: temporary values and status effects (time-based, or stacks used as time) share one rule. A duration of N means active for the N ticks after the one it was applied in.
+    - The remaining count goes down by 1 at the start of each tick, and anything at 0 is removed at the end of that tick. So it stays active for the whole tick in which it reaches 0.
+    - Between ticks, the number shown is exactly how many more ticks it will be active. During a tick it reads one lower, so on its last tick it shows 0.
+    - Applying mid-tick doesn't cost a tick: applying 5 during tick T means active for ticks T+1 through T+5 (as well as the rest of T).
+    - Adding stacks or refreshing works the same way: the new count is how many ticks it lasts after the current one.
 
 ## Visual
 

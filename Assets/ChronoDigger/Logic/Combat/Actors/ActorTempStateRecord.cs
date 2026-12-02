@@ -35,15 +35,18 @@ namespace ChronoDigger.Combat {
             return _entries[stateValue];
         }
 
+        /// <summary>Counts entries down without removing them: an entry that reaches 0 stays until <see cref="RemoveExpired"/>.</summary>
         public void Increment(int steps) {
             foreach (var list in _entries.Values) {
-                for (int i = list.Count - 1; i >= 0; i--) {
-                    list[i].TimeLeft -= steps;
-
-                    if (list[i].TimeLeft <= 0) {
-                        list.RemoveAt(i);
-                    }
+                foreach (var entry in list) {
+                    entry.TimeLeft -= steps;
                 }
+            }
+        }
+
+        public void RemoveExpired() {
+            foreach (var list in _entries.Values) {
+                list.RemoveAll(entry => entry.IsExpired);
             }
         }
 
@@ -63,22 +66,8 @@ namespace ChronoDigger.Combat {
                 }
             }
 
-            Cleanup(list);
+            list.RemoveAll(entry => entry.IsSpent);
             return leftOvers;
-        }
-
-        private void Cleanup() {
-            foreach (var list in _entries.Values) {
-                Cleanup(list);
-            }
-        }
-
-        private static void Cleanup(List<Entry> list) {
-            for (int i = list.Count - 1; i >= 0; i--) {
-                if (list[i].IsExpired) {
-                    list.RemoveAt(i);
-                }
-            }
         }
 
         // Sort lists by time remaining.
@@ -98,7 +87,8 @@ namespace ChronoDigger.Combat {
                 Value = value;
             }
 
-            public bool IsExpired => TimeLeft <= 0 || Value <= 0;
+            public bool IsSpent => Value <= 0;
+            public bool IsExpired => TimeLeft <= 0 || IsSpent;
 
             public Entry Clone() => new Entry(TimeLeft, Value);
         }

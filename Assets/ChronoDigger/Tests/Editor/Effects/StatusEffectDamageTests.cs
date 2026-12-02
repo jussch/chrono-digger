@@ -157,13 +157,30 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
-        public void StartStep_StacksRunOut_RemovesEffectAndRestoresDamage() {
+        public void StartStep_LastStack_StillDealsMoreDamageThisTick() {
+            Apply(_vulnerable, 3, _user, _target);
+            RunTicks(_target, 2);
+
+            _target.StartStep();
+
+            Assert.AreEqual(15, DamageDealt(_user, _target, 10));
+        }
+
+        [Test]
+        public void EndStep_StacksRunOut_RemovesEffectAndRestoresDamage() {
             Apply(_vulnerable, 3, _user, _target);
 
-            for (int i = 0; i < 3; i++) _target.StartStep();
+            RunTicks(_target, 3);
 
             Assert.AreEqual(0, _target.StatusEffects.Count);
             Assert.AreEqual(10, DamageDealt(_user, _target, 10));
+        }
+
+        private static void RunTicks(Actor actor, int ticks) {
+            for (int i = 0; i < ticks; i++) {
+                actor.StartStep();
+                actor.EndStep();
+            }
         }
     }
 }
