@@ -8,7 +8,7 @@ namespace ChronoDigger.Combat {
         public StatTable<ActorStat> Stats { get; private set; }
         public GridPos Position { get; set; }
         public ActionSet Actions { get; } = new ActionSet();
-        /// <summary>Null when idle. Set and cleared only by <see cref="ActionExecutor"/>.</summary>
+        /// <summary>Null when idle. Set by <see cref="ActionExecutor"/>; cleared when it fires, when the actor dies, or when an ailment blocks it.</summary>
         public Intent CurrentIntent { get; internal set; }
         public ActorController Controller { get; private set; }
         public ActorAlignments Alignment { get; set; }
@@ -24,6 +24,29 @@ namespace ChronoDigger.Combat {
         public bool IsIntentReady => CurrentIntent?.IsReady ?? false;
         public bool IsDead => Health <= 0;
         public bool IsAlive => Health > 0;
+
+        /// <summary>Every flag carried by an active status effect.</summary>
+        public StatusFlags StatusFlags {
+            get {
+                var flags = StatusFlags.None;
+                foreach (var statusEffect in _state.StatusEffects) {
+                    flags |= statusEffect.Definition.Flags;
+                }
+                return flags;
+            }
+        }
+
+        /// <summary>True if any of <paramref name="flags"/> is active.</summary>
+        public bool HasStatus(StatusFlags flags) => (StatusFlags & flags) != 0;
+
+        public bool IsActionBlocked(ActionDefinition action) {
+            var flags = StatusFlags;
+            if ((flags & StatusFlags.BlockAll) != 0) return true;
+            if ((flags & StatusFlags.BlockSpells) != 0 && action.Category == ActionCategory.Spell) return true;
+            if ((flags & StatusFlags.BlockEquipment) != 0 && action.Category == ActionCategory.Equipment) return true;
+            if ((flags & StatusFlags.BlockActorTargeted) != 0 && action.Targeting != null && action.Targeting.TargetsSingleActor) return true;
+            return false;
+        }
 
         public void LoadStatTable(StatTable<ActorStat> statTable) {
             Stats = statTable;
@@ -61,16 +84,22 @@ namespace ChronoDigger.Combat {
         }
 
         public void Increment(int time) {
-            foreach (var slot in Actions.Slots) {
-                slot.AdvanceCooldown(time);
+            if (!HasStatus(StatusFlags.HaltCooldowns)) {
+                foreach (var slot in Actions.Slots) {
+                    slot.AdvanceCooldown(time);
+                }
             }
-            CurrentIntent?.Increment(time);
+            if (!HasStatus(StatusFlags.HaltIntent)) {
+                CurrentIntent?.Increment(time, Stats.Get(Stat.ActionSpeed).AsPercent());
+            }
         }
 
         public void EndStep() {
+            // Checked before removal: an ailment is still active during the tick it expires.
+            bool regenHalted = HasStatus(StatusFlags.HaltRegen);
             _state.RemoveExpired();
             RemoveExpiredStatusEffects();
-            IncrementRegen(1);
+            if (!regenHalted) IncrementRegen(1);
         }
 
         /**
@@ -196,6 +225,9 @@ namespace ChronoDigger.Combat {
                 _state.StatusEffects.Add(statusEffect);
                 statusEffect.ApplyToStatTable(Stats);
             }
+
+            // Costs already paid are lost and no cooldown starts.
+            if (CurrentIntent != null && IsActionBlocked(CurrentIntent.Slot.Definition)) CurrentIntent = null;
         }
 
         public void RemoveStatusEffect(StatusEffect statusEffect) {

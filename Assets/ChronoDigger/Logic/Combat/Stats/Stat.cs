@@ -10,6 +10,7 @@ namespace ChronoDigger.Combat {
         public static ActorStat ManaRegen   => Core.ManaRegen;
         public static ActorStat IncomingDamage => Core.IncomingDamage;
         public static ActorStat OutgoingDamage => Core.OutgoingDamage;
+        public static ActorStat ActionSpeed => Core.ActionSpeed;
         public static ActorStat Defence   => Core.Defence;
         public static ActorStat Wizardry  => Core.Wizardry;
         public static ActorStat Warrior   => Core.Warrior;

@@ -112,6 +112,8 @@ namespace ChronoDigger.Combat {
                 if (actor.IsDead) continue;
                 actor.EndStep();
             }
+
+            RequestMissingIntents();
         }
 
         private void RequestMissingIntents() {

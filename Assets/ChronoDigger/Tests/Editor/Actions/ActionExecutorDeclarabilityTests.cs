@@ -62,5 +62,70 @@ namespace ChronoDigger.Tests {
             Assert.AreEqual(0, cost.TimesPaid);
             Assert.IsNull(_player.CurrentIntent);
         }
+
+        private static void Afflict(Actor actor, StatusFlags flags) {
+            actor.AddStatusEffect(new StatusEffect(TestStats.Ailment(flags), 3));
+        }
+
+        private static ActionSlot SelfSlot(ActionCategory category = ActionCategory.None) {
+            var definition = TestStats.Action(new SelfTargeting(), 1);
+            definition.Category = category;
+            return new ActionSlot(definition, new FakeActionSource(definition));
+        }
+
+        [Test]
+        public void TryDeclare_BlockAll_ReturnsBlockedByStatus() {
+            Afflict(_player, StatusFlags.BlockAll);
+
+            var result = ActionExecutor.TryDeclare(_player, SelfSlot(), new ActorSelection(_player), _state, out var intent);
+
+            Assert.AreEqual(DeclareResult.BlockedByStatus, result);
+            Assert.IsNull(intent);
+        }
+
+        [Test]
+        public void TryDeclare_Blocked_PaysNothing() {
+            var cost = new FakeCost();
+            Afflict(_player, StatusFlags.BlockAll);
+
+            ActionExecutor.TryDeclare(_player, Melee(0, cost), new ActorSelection(_near), _state, out _);
+
+            Assert.AreEqual(0, cost.TimesPaid);
+        }
+
+        [TestCase(StatusFlags.BlockSpells, ActionCategory.Spell, false)]
+        [TestCase(StatusFlags.BlockSpells, ActionCategory.Equipment, true)]
+        [TestCase(StatusFlags.BlockSpells, ActionCategory.None, true)]
+        [TestCase(StatusFlags.BlockEquipment, ActionCategory.Equipment, false)]
+        [TestCase(StatusFlags.BlockEquipment, ActionCategory.Spell, true)]
+        [TestCase(StatusFlags.BlockAll, ActionCategory.None, false)]
+        public void CanDeclare_CategoryBlock_BlocksOnlyMatchingCategory(StatusFlags flags, ActionCategory category, bool expected) {
+            Afflict(_player, flags);
+
+            Assert.AreEqual(expected, ActionExecutor.CanDeclare(_player, SelfSlot(category), _state));
+        }
+
+        [Test]
+        public void CanDeclare_BlockActorTargeted_SingleActorBlocked() {
+            Afflict(_player, StatusFlags.BlockActorTargeted);
+
+            Assert.IsFalse(ActionExecutor.CanDeclare(_player, Melee(), _state));
+        }
+
+        [Test]
+        public void CanDeclare_BlockActorTargeted_SelfAllowed() {
+            Afflict(_player, StatusFlags.BlockActorTargeted);
+
+            Assert.IsTrue(ActionExecutor.CanDeclare(_player, SelfSlot(), _state));
+        }
+
+        [Test]
+        public void CanDeclare_BlockActorTargeted_AllActorsAllowed() {
+            var definition = TestStats.Action(new AllActorsTargeting(), 1);
+            var slot = new ActionSlot(definition, new FakeActionSource(definition));
+            Afflict(_player, StatusFlags.BlockActorTargeted);
+
+            Assert.IsTrue(ActionExecutor.CanDeclare(_player, slot, _state));
+        }
     }
 }

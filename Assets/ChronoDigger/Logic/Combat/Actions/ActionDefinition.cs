@@ -4,6 +4,7 @@ namespace ChronoDigger.Combat {
     // [CreateAssetMenu(menuName = "Combat/Action Definition")]
     public class ActionDefinition /* : ScriptableObject */ {
         public string DisplayName;
+        public ActionCategory Category;
 
         public ParameterProfile ParameterProfile = new ParameterProfile();
 

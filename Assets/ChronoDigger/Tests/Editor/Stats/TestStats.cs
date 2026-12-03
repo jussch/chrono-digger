@@ -55,6 +55,10 @@ namespace ChronoDigger.Tests {
             return definition;
         }
 
+        /// <summary>A flag-only status effect timed by its stacks.</summary>
+        public static StatusEffectDefinition Ailment(StatusFlags flags)
+            => new StatusEffectDefinition { DisplayName = "Test Ailment", BaseTime = 0, UsesStacksAsTime = true, Flags = flags };
+
         public static ActionDefinition Action(TargetingRule targeting, int windup = 0, int cooldown = 0,
                 params ActionCost[] costs) {
             return new ActionDefinition {

@@ -32,7 +32,7 @@ namespace ChronoDigger.Cli {
             if (actor.StatusEffects.Count == 0) return "-";
             return string.Join(" ", actor.StatusEffects.Select(effect => {
                 string name = effect.Definition.DisplayName;
-                string initial = string.IsNullOrEmpty(name) ? "?" : name[0].ToString();
+                string initial = string.IsNullOrEmpty(name) ? "?" : name[0].ToString() + name[1].ToString();
                 return $"{effect.Stacks}-{initial}";
             }));
         }

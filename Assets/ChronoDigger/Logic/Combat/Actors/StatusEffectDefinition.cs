@@ -9,7 +9,10 @@ namespace ChronoDigger.Combat {
         public bool UsesStacksAsTime;
 
         public bool StacksMultiplyModifiers;
-        public List<StatModifier<ActorStat>> StatModifiers;
+        public List<StatModifier<ActorStat>> StatModifiers = new List<StatModifier<ActorStat>>();
+
+        // Unity draws a [Flags] enum as a multi-select mask dropdown.
+        public StatusFlags Flags;
 
         public bool HasMaxStacks => MaxStacks > 0;
     }

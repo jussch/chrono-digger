@@ -1,4 +1,5 @@
 using System;
+using Marple.Core;
 
 namespace ChronoDigger.Combat {
     /// <summary>A declared action waiting to fire.</summary>
@@ -9,7 +10,9 @@ namespace ChronoDigger.Combat {
         /// <summary>The total ticks this intent was declared with.</summary>
         public int Windup { get; }
         public int TimeRemaining { get; private set; }
-        
+
+        private Amount _progress;
+
         public bool IsReady => TimeRemaining == 0;
 
         public Intent(Actor owner, ActionSlot slot, TargetSelection targets, int timeRemaining) {
@@ -20,8 +23,15 @@ namespace ChronoDigger.Combat {
             TimeRemaining = Windup;
         }
 
-        public void Increment(int time) {
-            Advance(time);
+        /// <summary>
+        /// Gains <paramref name="speed"/> (1 is normal) of a tick of progress per tick, and advances one tick per whole tick of progress.
+        /// Leftover progress stays with this intent. Speed at or below 0 makes no progress.
+        /// </summary>
+        public void Increment(int time, Amount speed) {
+            _progress += Amount.Max(speed, 0) * time;
+            int whole = _progress.ToInt();
+            _progress -= whole;
+            Advance(whole);
         }
 
         /// <summary>The only way <see cref="TimeRemaining"/> changes. Clamps at 0.</summary>

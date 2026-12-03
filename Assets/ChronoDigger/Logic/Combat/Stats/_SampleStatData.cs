@@ -37,6 +37,10 @@ namespace ChronoDigger.Combat {
             DisplayName = "Outgoing Damage", DefaultValue = 100, Category = StatCategory.Combat,
         };
 
+        public static readonly ActorStat ActionSpeed = new ActorStat() {
+            DisplayName = "Action Speed", DefaultValue = 100, Category = StatCategory.Combat,
+        };
+
         public static readonly ActorStat Defence = new ActorStat {
             DisplayName = "Defence", DefaultValue = 0, Category = StatCategory.Combat,
         };

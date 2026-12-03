@@ -65,6 +65,7 @@ namespace ChronoDigger.Combat {
             var definition = slot.Definition;
 
             if (user.IsDead) return DeclareResult.UserDead;
+            if (user.IsActionBlocked(definition)) return DeclareResult.BlockedByStatus;
             if (user.CurrentIntent != null) return DeclareResult.AlreadyHasIntent;
             if (!slot.IsReady) return DeclareResult.OnCooldown;
             if (definition.Targeting == null || targets == null || !definition.Targeting.IsValid(user, targets, state)) {

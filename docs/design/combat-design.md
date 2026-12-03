@@ -33,6 +33,29 @@ The mechanical premise is that:
     - Between ticks, the number shown is exactly how many more ticks it will be active. During a tick it reads one lower, so on its last tick it shows 0.
     - Applying mid-tick doesn't cost a tick: applying 5 during tick T means active for ticks T+1 through T+5 (as well as the rest of T).
     - Adding stacks or refreshing works the same way: the new count is how many ticks it lasts after the current one.
+- Status Ailments: Status Effects can apply a range of ailments that change actor behavior. Here is a working list of possible effects I'm shooting for.
+    - Dazed: No intent progress.
+    - Frozen: No intent progress, cooldown progress or regen progress.
+    - Stunned: Intent cleared and no intent progress.
+    - Severed: No cooldown progress.
+    - Blinded: Inability to use actor-targeted actions. (Clear current intent if single targetted, might have a range limit instead of ALL actor-targeted actions.)
+    - Silenced: Inability to use spells actions. (Clear current intent if spell)
+    - Disarmed: Inability to use equipment actions.  (Clear current intent if equipment)
+    - Slowed: Windups take longer (an ActionSpeed penalty, not an ailment flag).
+- Ailment rules: an ailment is a status effect carrying one or more behaviour flags. A status effect can combine any of them with stat modifiers.
+    - HaltIntent: the current intent's windup doesn't progress.
+    - HaltCooldowns: action cooldowns don't progress.
+    - HaltRegen: the health and mana regen cycles pause.
+    - BlockAll, BlockSpells, BlockEquipment, BlockActorTargeted: matching actions can't be declared. Spells and equipment are an action's category; actor-targeted means the action picks a single actor.
+    - When a block is applied, a current intent it matches is cleared. Its costs aren't refunded and no cooldown starts.
+    - Status durations keep counting down under every ailment, so a Frozen actor still thaws.
+    - A player who can declare nothing (e.g. Stunned) isn't prompted and waits, like any player with no usable action.
+    - The ailments above map to: Dazed = HaltIntent; Frozen = HaltIntent + HaltCooldowns + HaltRegen; Stunned = BlockAll; Severed = HaltCooldowns; Blinded = BlockActorTargeted (no range limit for now); Silenced = BlockSpells; Disarmed = BlockEquipment.
+    - Ailments use stacks as their timer, like Vulnerable and Weak. Applying more adds stacks.
+- Action speed: the ActionSpeed stat (100% by default) scales windup progress.
+    - Each tick an intent gains ActionSpeed% of a tick of progress, and each whole tick of progress removes 1 from its remaining windup. At 50%, a windup of 2 takes 4 ticks; at 200% it takes 1.
+    - Progress belongs to the intent: leftover partial progress is lost when it fires, so each use of an action takes the same time.
+    - At 0% or below an intent makes no progress. ActionSpeed doesn't affect 0-windup actions, cooldowns or status durations.
 
 ## Visual
 
@@ -52,6 +75,8 @@ This will be fleshed out as I find words to describe the game.
 - Windup: How many ticks an intent takes to play out before it fires.
 - Cooldown: How many ticks after firing before an action can be used again.
 - Temporary value: A timed amount added on top of a state value's base, spent before the base and lost when it expires.
+- Ailment: A status effect that changes what an actor can do (halts progress or blocks actions), rather than only its stats.
+- Action speed: How fast an actor's intents wind up, as a percentage of normal.
 
 ## Open Questions
 

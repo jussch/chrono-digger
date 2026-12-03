@@ -8,6 +8,8 @@ namespace ChronoDigger.Combat {
         public ActorAlignmentTargetTypes TargetAlignment = ActorAlignmentTargetTypes.Foe;
         public bool AllowTargetSelf;
 
+        public override bool TargetsSingleActor => true;
+
         public override bool IsValid(Actor user, TargetSelection selection, CombatState state) {
             if (!(selection is ActorSelection actorSelection)) return false;
             var target = actorSelection.Actor;

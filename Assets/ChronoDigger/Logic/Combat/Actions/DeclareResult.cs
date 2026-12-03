@@ -6,5 +6,6 @@ namespace ChronoDigger.Combat {
         OnCooldown,
         InvalidTarget,
         CannotPay,
+        BlockedByStatus,
     }
 }

@@ -7,7 +7,7 @@ namespace ChronoDigger.Combat {
     public class CoreStats /* : ScriptableObject */ {
         public ActorStat MaxHealth, HealthRegenTime, HealthRegen,
                          MaxMana, ManaRegenTime, ManaRegen,
-                         IncomingDamage, OutgoingDamage,
+                         IncomingDamage, OutgoingDamage, ActionSpeed,
                          Defence, Wizardry, Warrior;
 
         public ItemStat ItemLevel, Variance;
@@ -36,6 +36,7 @@ namespace ChronoDigger.Combat {
             ManaRegen = SampleStatData.ManaRegen,
             IncomingDamage = SampleStatData.IncomingDamage,
             OutgoingDamage = SampleStatData.OutgoingDamage,
+            ActionSpeed = SampleStatData.ActionSpeed,
             Defence = SampleStatData.Defence,
             Wizardry = SampleStatData.Wizardry,
             Warrior = SampleStatData.Warrior,

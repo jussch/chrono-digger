@@ -245,5 +245,19 @@ namespace ChronoDigger.Tests {
 
             CollectionAssert.AreEqual(new[] { "tick 1", "firing", "fired", "end 1" }, events);
         }
+
+        [Test]
+        public void IncrementOneStep_PlayerBlockedFromAll_NotPromptedUntilBlockExpires() {
+            var player = Player(SelfAction(windup: 1));
+            var engine = Engine(player, Enemy());
+            player.AddStatusEffect(new StatusEffect(TestStats.Ailment(StatusFlags.BlockAll), 2));
+            Assert.IsFalse(engine.State.IsAwaitingPlayerInput);
+
+            IncrementSteps(engine, 4); // Tick 1: start, player, enemy, end.
+            Assert.IsFalse(engine.State.IsAwaitingPlayerInput);
+
+            IncrementSteps(engine, 4); // Tick 2: the block expires at its end.
+            Assert.IsTrue(engine.State.IsAwaitingPlayerInput);
+        }
     }
 }
