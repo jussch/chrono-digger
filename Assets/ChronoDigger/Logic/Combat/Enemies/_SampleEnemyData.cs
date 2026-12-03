@@ -38,7 +38,8 @@ namespace ChronoDigger.Combat {
         public static readonly EnemyDefinition Legionaire = new EnemyDefinition {
             DisplayName = "Legionaire",
             Stats = new StatProfile<ActorStat>()
-                .Add(Stat.MaxHealth, 50),
+                .Add(Stat.MaxHealth, 50)
+                .Add(SampleStatData.PhysicalResistance, 10),
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>()
                 .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(4))
                 .Add(Stat.MaxHealth, Stat.Variance, AmountModifier.Raw(1)),

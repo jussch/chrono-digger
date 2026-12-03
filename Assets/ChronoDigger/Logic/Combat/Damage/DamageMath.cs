@@ -4,6 +4,7 @@ namespace ChronoDigger.Combat {
     public static class DamageMath {
         public const double DimishingValue = 10;
         public static Amount DiminishingReduction(Amount reduction) {
+            if (reduction < 0) return 1 + (1 / (1 + DimishingValue)) * reduction.Abs();
             return 1 - (reduction / (DimishingValue + reduction));
         }
 

@@ -1,20 +1,28 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Marple.Core;
 
 namespace ChronoDigger.Combat {
     /// Serializble helper class to pair along-side a value to describe that value's damage properties.
     [Serializable]
     public class DamageDescriptor {
-        public DamageType Type;
+        public List<DamageType> Types = new List<DamageType>();
         public DamageFlags Flags;
 
         public DamageInfo DefineInfo(Amount value, Actor source) => new DamageInfo() {
             Value = value,
             Source = source,
-            Type = Type,
+            Types = new List<DamageType>(Types),
             Flags = Flags,
         };
 
-        public static implicit operator DamageDescriptor(DamageType type) => new DamageDescriptor() { Type = type };
+        public bool HasType => Types.Count > 0;
+
+        public override string ToString() => string.Join(" ", Types.Select(damType => damType.DisplayName));
+
+        public static implicit operator DamageDescriptor(DamageType type) => new DamageDescriptor() { Types = { type } };
+        public static implicit operator DamageDescriptor(DamageType[] types) => new DamageDescriptor() { Types = types.ToList() };
+        public static implicit operator DamageDescriptor(List<DamageType> types) => new DamageDescriptor() { Types = new List<DamageType>(types) };
     }
 }

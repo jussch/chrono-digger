@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Marple.Core;
 
 namespace ChronoDigger.Combat {
@@ -15,7 +16,7 @@ namespace ChronoDigger.Combat {
     public struct DamageInfo {
         public Amount Value;
         public Actor Source;
-        public DamageType Type;
+        public List<DamageType> Types;
         public DamageFlags Flags;
 
         public void AddFlags(DamageFlags flagsN) {

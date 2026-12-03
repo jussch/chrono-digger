@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using ChronoDigger.Combat;
+using Marple.Core;
 using NUnit.Framework;
 
 namespace ChronoDigger.Tests {
@@ -155,6 +157,18 @@ namespace ChronoDigger.Tests {
 
             Assert.AreEqual(MaxHealth(actor), actor.Health);
             Assert.AreEqual(MaxHealth(actor) - 6, actor.GetBaseStateValue(ActorStateValues.Health));
+        }
+
+        [Test]
+        public void ModifyIncomingDamage_MultipleTypes_AppliesEachResistanceInTurn() {
+            var actor = CreateActor();
+            var fire = TestStats.DamageType("Fire", TestStats.Create("Fire Resistance", DamageMath.DimishingValue));
+            var cold = TestStats.DamageType("Cold", TestStats.Create("Cold Resistance", DamageMath.DimishingValue));
+            var info = new DamageInfo { Types = new List<DamageType> { fire, cold } };
+
+            Amount damage = actor.ModifyIncomingDamage(40, info);
+
+            Assert.AreEqual(10, damage.ToInt());
         }
     }
 }

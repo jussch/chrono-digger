@@ -41,7 +41,7 @@ namespace ChronoDigger.Combat {
             DisplayName = "Swing Sword", Windup = 2, Cooldown = 0,
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 6, 2),
             Targeting = new SingleActorTargeting { Range = 1 },
-            Effects = { new DamageEffect { Value = DamageParam } },
+            Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Physical } },
         };
 
         public static readonly ActionDefinition Parry = new ActionDefinition {
@@ -62,7 +62,7 @@ namespace ChronoDigger.Combat {
 
         public static readonly ActionDefinition ShieldBash = new ActionDefinition {
             DisplayName = "Shield Bash", Windup = 2, Cooldown = 12,
-            ParameterProfile = ParameterProfile.LevelBonusProfile(EffectParam, 5, 1),
+            ParameterProfile = ParameterProfile.LevelBonusProfile(EffectParam, 7, 1),
             Targeting = new SingleActorTargeting { Range = 1 },
             Effects = {
                 new ApplyStatusEffect() { StatusEffectDefinition = VulnerableState, Stacks = EffectParam },
@@ -75,7 +75,7 @@ namespace ChronoDigger.Combat {
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 12, 3),
             Targeting = new SingleActorTargeting { Range = 3 },
             Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 3 } },
-            Effects = { new DamageEffect { Value = DamageParam, DamageDescriptor = SampleStatData.Fire } },
+            Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Fire } },
         };
 
         public static readonly ActionDefinition CastIceBlast = new ActionDefinition {
@@ -83,7 +83,7 @@ namespace ChronoDigger.Combat {
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 20, 5),
             Targeting = new SingleActorTargeting { Range = 3 },
             Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 8 } },
-            Effects = { new DamageEffect { Value = DamageParam, DamageDescriptor = SampleStatData.Fire } },
+            Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Cold } },
         };
 
         public static readonly ActionDefinition DrinkHealingPotion = new ActionDefinition {
@@ -99,21 +99,21 @@ namespace ChronoDigger.Combat {
             DisplayName = "Goblin Stab", Windup = 2, Cooldown = 0,
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 4, 1),
             Targeting = new SingleActorTargeting { Range = 1 },
-            Effects = { new DamageEffect { Value = DamageParam } },
+            Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Physical } },
         };
 
         public static readonly ActionDefinition GoblinRansack = new ActionDefinition {
             DisplayName = "Goblin Ransack", Windup = 5, Cooldown = 0,
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 3, 1, 2),
             Targeting = new SingleActorTargeting { Range = 1 },
-            Effects = { new DamageEffect { Value = DamageParam, Repeats = 4} },
+            Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Physical, Repeats = 4} },
         };
 
         public static readonly ActionDefinition ZombieClaw = new ActionDefinition {
             DisplayName = "Zombie Claw", Windup = 3, Cooldown = 0,
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 8, 2),
             Targeting = new SingleActorTargeting { Range = 1 },
-            Effects = { new DamageEffect { Value = DamageParam } },
+            Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Physical } },
         };
 
         public static readonly ActionDefinition InfectiousBite = new ActionDefinition {
@@ -121,7 +121,7 @@ namespace ChronoDigger.Combat {
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 6, 2),
             Targeting = new SingleActorTargeting { Range = 1 },
             Effects = {
-                new DamageEffect { Value = DamageParam },
+                new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Physical },
                 new ApplyStatusEffect { StatusEffectDefinition = VulnerableState, Stacks = 6 },
             },
         };
@@ -130,7 +130,7 @@ namespace ChronoDigger.Combat {
             DisplayName = "Shaman Firebolt", Windup = 5, Cooldown = 2,
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 10, 3),
             Targeting = new SingleActorTargeting { Range = 4 },
-            Effects = { new DamageEffect { Value = DamageParam, DamageDescriptor = SampleStatData.Fire } },
+            Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Fire } },
         };
 
         public static readonly ActionDefinition ShamanHeal = new ActionDefinition {
@@ -155,7 +155,7 @@ namespace ChronoDigger.Combat {
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 8, 2),
             Targeting = new SingleActorTargeting { Range = 1 },
             Effects = {
-                new DamageEffect { Value = DamageParam },
+                new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Physical },
                 new ApplyStatusEffect { StatusEffectDefinition = WeakState, Stacks = 3 },
             },
         };
@@ -165,7 +165,7 @@ namespace ChronoDigger.Combat {
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 20, 2),
             Targeting = new SingleActorTargeting { Range = 1 },
             Effects = {
-                new DamageEffect { Value = DamageParam },
+                new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Physical },
             },
         };
 

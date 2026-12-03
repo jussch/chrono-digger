@@ -52,12 +52,20 @@ namespace ChronoDigger.Combat {
             DisplayName = "Warrior", DefaultValue = 0, Category = StatCategory.Class,
         };
 
+        public static readonly ActorStat PhysicalResistance = new ActorStat {
+            DisplayName = "Physical Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
+        };
+
+        public static readonly ActorStat MagicalResistance = new ActorStat {
+            DisplayName = "Magical Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
+        };
+
         public static readonly ActorStat FireResistance = new ActorStat {
             DisplayName = "Fire Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
         };
 
         public static readonly ActorStat ColdResistance = new ActorStat {
-            DisplayName = "Fire Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
+            DisplayName = "Cold Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
         };
 
         public static readonly ItemStat ItemLevel = new ItemStat {
@@ -65,6 +73,14 @@ namespace ChronoDigger.Combat {
         };
         public static readonly ItemStat Variance = new ItemStat {
             DisplayName = "Variance", DefaultValue = 0, Category = StatCategory.Misc,
+        };
+
+        public static readonly DamageType Physical = new DamageType {
+            DisplayName = "Physical", ResistanceStat = PhysicalResistance,
+        };
+
+        public static readonly DamageType Magical = new DamageType {
+            DisplayName = "Magical", ResistanceStat = MagicalResistance,
         };
 
         public static readonly DamageType Fire = new DamageType {

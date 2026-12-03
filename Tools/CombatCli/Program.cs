@@ -14,6 +14,7 @@ namespace ChronoDigger.Cli {
             new Dictionary<string, Func<int?, Player, int, CombatEngineParameters>>(StringComparer.OrdinalIgnoreCase) {
                 { "GoblinPair", SampleEncounterData.GoblinPair },
                 { "ZombieAndShaman", SampleEncounterData.ZombieAndShaman },
+                { "Legionaire", SampleEncounterData.Legionaire },
             };
 
         private static readonly string Usage =
