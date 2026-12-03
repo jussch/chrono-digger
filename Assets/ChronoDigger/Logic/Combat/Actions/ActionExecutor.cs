@@ -22,18 +22,18 @@ namespace ChronoDigger.Combat {
             return DeclareResult.Success;
         }
 
-        /// <summary>Actors that <paramref name="slot"/>'s targeting rule accepts as a single target right now.</summary>
-        public static IEnumerable<Actor> ValidActorTargets(Actor user, ActionSlot slot, CombatState state) {
+        /// <summary>Selections that <paramref name="slot"/>'s targeting rule accepts right now.</summary>
+        public static IReadOnlyList<TargetSelection> ValidSelections(Actor user, ActionSlot slot, CombatState state) {
             var targeting = slot.Definition.Targeting;
-            if (targeting == null) return Enumerable.Empty<Actor>();
-            return state.Actors.Where(actor => targeting.IsValid(user, new ActorSelection(actor), state)).ToList();
+            if (targeting == null) return Array.Empty<TargetSelection>();
+            return targeting.ValidSelections(user, state).ToList();
         }
 
-        /// <summary>Whether <see cref="TryDeclare"/> would succeed against at least one actor target.</summary>
+        /// <summary>Whether <see cref="TryDeclare"/> would succeed against at least one valid selection.</summary>
         public static bool CanDeclare(Actor user, ActionSlot slot, CombatState state) {
-            var target = ValidActorTargets(user, slot, state).FirstOrDefault();
-            if (target == null) return false;
-            return Check(user, slot, new ActorSelection(target), state, out _) == DeclareResult.Success;
+            var selection = ValidSelections(user, slot, state).FirstOrDefault();
+            if (selection == null) return false;
+            return Check(user, slot, selection, state, out _) == DeclareResult.Success;
         }
 
         public static bool CanDeclareAny(Actor user, CombatState state) {

@@ -9,9 +9,9 @@ namespace ChronoDigger.Combat {
             Stats = new StatProfile<ActorStat>()
                 .Add(Stat.MaxHealth, 20),
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>()
-                .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(5))
+                .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(2))
                 .Add(Stat.MaxHealth, Stat.Variance, AmountModifier.Raw(1)),
-            Actions = new List<ActionDefinition> { SampleActionData.GoblinStab, SampleActionData.GoblinRansack },
+            Actions = new List<ActionDefinition>(SampleActionData.GoblinActions),
         };
 
         public static readonly EnemyDefinition Zombie = new EnemyDefinition {
@@ -19,9 +19,9 @@ namespace ChronoDigger.Combat {
             Stats = new StatProfile<ActorStat>()
                 .Add(Stat.MaxHealth, 35),
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>()
-                .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(7))
-                .Add(Stat.MaxHealth, Stat.Variance, AmountModifier.Raw(2)),
-            Actions = new List<ActionDefinition> { SampleActionData.ZombieClaw, SampleActionData.InfectiousBite },
+                .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(3))
+                .Add(Stat.MaxHealth, Stat.Variance, AmountModifier.Raw(1)),
+            Actions = new List<ActionDefinition>(SampleActionData.ZombieActions),
         };
 
         public static readonly EnemyDefinition GoblinShaman = new EnemyDefinition {
@@ -32,7 +32,17 @@ namespace ChronoDigger.Combat {
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>()
                 .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(2))
                 .Add(Stat.MaxHealth, Stat.Variance, AmountModifier.Raw(1)),
-            Actions = new List<ActionDefinition> { SampleActionData.ShamanFirebolt, SampleActionData.GoblinStab },
+            Actions = new List<ActionDefinition>(SampleActionData.GoblinShamanActions),
+        };
+
+        public static readonly EnemyDefinition Legionaire = new EnemyDefinition {
+            DisplayName = "Legionaire",
+            Stats = new StatProfile<ActorStat>()
+                .Add(Stat.MaxHealth, 50),
+            StatModifiers = new StatModifierProfile<ItemStat, ActorStat>()
+                .Add(Stat.MaxHealth, Stat.ItemLevel, AmountModifier.Raw(4))
+                .Add(Stat.MaxHealth, Stat.Variance, AmountModifier.Raw(1)),
+            Actions = new List<ActionDefinition>(SampleActionData.LegionaireActions),
         };
     }
 }

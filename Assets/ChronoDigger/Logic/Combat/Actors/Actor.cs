@@ -11,6 +11,7 @@ namespace ChronoDigger.Combat {
         /// <summary>Null when idle. Set and cleared only by <see cref="ActionExecutor"/>.</summary>
         public Intent CurrentIntent { get; internal set; }
         public ActorController Controller { get; private set; }
+        public ActorAlignments Alignment { get; set; }
 
         private ActorState _state;
 
@@ -219,6 +220,7 @@ namespace ChronoDigger.Combat {
             actor.LoadStatTable(actorSource.CreateStatTable());
             actor.Actions.Rebuild(actorSource.GetActionSources());
             actor.LoadController(actorSource.CreateController());
+            actor.Alignment = actorSource.ActorAlignment;
             var state = actorSource is IActorStateSource stateSource ? stateSource.GetActorState() : null;
             if (state != null) {
                 actor.LoadState(state);

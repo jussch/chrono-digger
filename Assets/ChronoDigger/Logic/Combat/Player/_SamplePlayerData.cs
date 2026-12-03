@@ -24,7 +24,8 @@ namespace ChronoDigger.Combat {
             DisplayName = "Player",
             StartingStats = new StatProfile<ActorStat>()
                 .Add(Stat.MaxHealth, 80)
-                .Add(Stat.Wizardry, 2),
+                .Add(Stat.Wizardry, 2)
+                .Add(Stat.ManaRegen, 2),
             Spells = new List<SpellInstance> { 
                 SpellInstance.Create(Fireball),
                 SpellInstance.Create(IceBlast),

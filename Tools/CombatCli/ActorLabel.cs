@@ -11,7 +11,7 @@ namespace ChronoDigger.Cli {
 
         public static string For(TargetSelection selection, CombatState state) {
             if (selection is ActorSelection actorSelection) return For(actorSelection.Actor, state);
-            return selection.ToString();
+            return string.Join(", ", selection.Resolve(state).Select(actor => For(actor, state)));
         }
     }
 }

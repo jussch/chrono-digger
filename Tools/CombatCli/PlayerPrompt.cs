@@ -49,23 +49,22 @@ namespace ChronoDigger.Cli {
                 if (quit) return false;
                 if (target == null) continue;
 
-                var result = ActionExecutor.TryDeclare(player, slot, new ActorSelection(target), _state, out _);
+                var result = ActionExecutor.TryDeclare(player, slot, target, _state, out _);
                 if (result == DeclareResult.Success) return true;
                 _out.WriteLine($"Can't use {slot.Definition.DisplayName}: {result}.");
             }
         }
 
         /// <summary>Null means go back to the action list.</summary>
-        private Actor ChooseTarget(Actor player, ActionSlot slot, out bool quit) {
+        private TargetSelection ChooseTarget(Actor player, ActionSlot slot, out bool quit) {
             quit = false;
-            var targets = ActionExecutor.ValidActorTargets(player, slot, _state).ToList();
+            var targets = ActionExecutor.ValidSelections(player, slot, _state);
             if (targets.Count == 1) return targets[0];
 
             while (true) {
                 _out.WriteLine("Choose a target ('b' to go back):");
                 for (int i = 0; i < targets.Count; i++) {
-                    var target = targets[i];
-                    _out.WriteLine($"  {i + 1}) {ActorLabel.For(target, _state)}  row {target.Position.Row}, {target.Health} HP");
+                    _out.WriteLine($"  {i + 1}) {DescribeTarget(targets[i])}");
                 }
 
                 string line = ReadLine("> ");
@@ -77,6 +76,12 @@ namespace ChronoDigger.Cli {
                 if (TryParseChoice(line, targets.Count, out int index)) return targets[index];
                 _out.WriteLine("Enter a target number.");
             }
+        }
+
+        private string DescribeTarget(TargetSelection selection) {
+            if (!(selection is ActorSelection actorSelection)) return ActorLabel.For(selection, _state);
+            var target = actorSelection.Actor;
+            return $"{ActorLabel.For(target, _state)}  row {target.Position.Row}, {target.Health} HP";
         }
 
         private string DescribeSlot(Actor player, ActionSlot slot) {
@@ -98,7 +103,7 @@ namespace ChronoDigger.Cli {
 
         private string Status(Actor player, ActionSlot slot) {
             if (!slot.IsReady) return $"[cooling down: {slot.CooldownRemaining}]";
-            if (!ActionExecutor.ValidActorTargets(player, slot, _state).Any()) return "[no target in range]";
+            if (!ActionExecutor.ValidSelections(player, slot, _state).Any()) return "[no target in range]";
             if (!ActionExecutor.CanDeclare(player, slot, _state)) return "[can't pay]";
             return "";
         }

@@ -20,6 +20,8 @@ namespace ChronoDigger.Combat {
             return statTable;
         }
 
+        public ActorAlignments ActorAlignment => ActorAlignments.Player;
+
         // IActorStateSurce
         public ActorState GetActorState() => PlayerState;
     }

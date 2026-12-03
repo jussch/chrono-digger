@@ -23,8 +23,9 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
-        public void ValidActorTargets_RangedRule_ExcludesOutOfRangeAndSelf() {
-            var targets = ActionExecutor.ValidActorTargets(_player, Melee(), _state);
+        public void ValidSelections_RangedRule_ExcludesOutOfRangeAndSelf() {
+            var targets = ActionExecutor.ValidSelections(_player, Melee(), _state)
+                .Select(selection => ((ActorSelection)selection).Actor);
 
             CollectionAssert.AreEqual(new[] { _near }, targets.ToList());
         }

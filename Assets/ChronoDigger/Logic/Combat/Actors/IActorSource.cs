@@ -6,6 +6,7 @@ namespace ChronoDigger.Combat {
         public StatTable<ActorStat> CreateStatTable();
         public ActorController CreateController();
         public IEnumerable<IActionSource> GetActionSources();
+        public ActorAlignments ActorAlignment { get; }
     }
 
     public interface IActorStateSource {

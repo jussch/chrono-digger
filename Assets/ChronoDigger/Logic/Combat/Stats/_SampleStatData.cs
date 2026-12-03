@@ -27,7 +27,7 @@ namespace ChronoDigger.Combat {
             DisplayName = "Mana Regen Time", DefaultValue = 4, Category = StatCategory.Combat,
         };
         public static readonly ActorStat ManaRegen = new ActorStat {
-            DisplayName = "Mana Regen", DefaultValue = 2, Category = StatCategory.Combat,
+            DisplayName = "Mana Regen", DefaultValue = 0, Category = StatCategory.Combat,
         };
 
         public static readonly ActorStat IncomingDamage = new ActorStat() {

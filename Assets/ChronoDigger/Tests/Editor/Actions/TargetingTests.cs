@@ -48,6 +48,67 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
+        public void SingleActorTargeting_FoeOnAlly_Invalid() {
+            var player = ActionTestHelpers.Player();
+            var ally = ActionTestHelpers.ActorAt(row: 0, alignment: ActorAlignments.Player);
+            var state = new CombatState(new[] { player, ally }, new Actor[0]);
+
+            Assert.IsFalse(new SingleActorTargeting { Range = 5 }.IsValid(player, new ActorSelection(ally), state));
+        }
+
+        [Test]
+        public void SingleActorTargeting_AllyOnAlly_Valid() {
+            var enemy = ActionTestHelpers.ActorAt(row: 0);
+            var ally = ActionTestHelpers.ActorAt(row: 1);
+            var state = new CombatState(new Actor[0], new[] { enemy, ally });
+            var rule = new SingleActorTargeting { Range = 5, TargetAlignment = ActorAlignmentTargetTypes.Ally };
+
+            Assert.IsTrue(rule.IsValid(enemy, new ActorSelection(ally), state));
+        }
+
+        [Test]
+        public void SingleActorTargeting_AllyOnFoe_Invalid() {
+            var player = ActionTestHelpers.Player();
+            var enemy = ActionTestHelpers.ActorAt(row: 0);
+            var state = new CombatState(new[] { player }, new[] { enemy });
+            var rule = new SingleActorTargeting { Range = 5, TargetAlignment = ActorAlignmentTargetTypes.Ally };
+
+            Assert.IsFalse(rule.IsValid(player, new ActorSelection(enemy), state));
+        }
+
+        [Test]
+        public void SingleActorTargeting_AnyOnFoeAndAlly_Valid() {
+            var player = ActionTestHelpers.Player();
+            var ally = ActionTestHelpers.ActorAt(row: 0, alignment: ActorAlignments.Player);
+            var enemy = ActionTestHelpers.ActorAt(row: 0);
+            var state = new CombatState(new[] { player, ally }, new[] { enemy });
+            var rule = new SingleActorTargeting { Range = 5, TargetAlignment = ActorAlignmentTargetTypes.Any };
+
+            Assert.IsTrue(rule.IsValid(player, new ActorSelection(ally), state));
+            Assert.IsTrue(rule.IsValid(player, new ActorSelection(enemy), state));
+        }
+
+        [Test]
+        public void SingleActorTargeting_AllowTargetSelfOnSelf_Valid() {
+            var player = ActionTestHelpers.Player();
+            var state = new CombatState(new[] { player }, new Actor[0]);
+            var rule = new SingleActorTargeting {
+                Range = 5, TargetAlignment = ActorAlignmentTargetTypes.Ally, AllowTargetSelf = true,
+            };
+
+            Assert.IsTrue(rule.IsValid(player, new ActorSelection(player), state));
+        }
+
+        [Test]
+        public void SingleActorTargeting_AllyWithoutAllowTargetSelfOnSelf_Invalid() {
+            var player = ActionTestHelpers.Player();
+            var state = new CombatState(new[] { player }, new Actor[0]);
+            var rule = new SingleActorTargeting { Range = 5, TargetAlignment = ActorAlignmentTargetTypes.Ally };
+
+            Assert.IsFalse(rule.IsValid(player, new ActorSelection(player), state));
+        }
+
+        [Test]
         public void SelfTargeting_User_Valid() {
             var player = ActionTestHelpers.Player();
             var state = new CombatState(new[] { player }, new Actor[0]);

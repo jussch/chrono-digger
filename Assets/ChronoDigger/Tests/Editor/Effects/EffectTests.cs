@@ -35,6 +35,26 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
+        public void HealEffect_Apply_RestoresHealth() {
+            _target.LoseHealth(10);
+            int before = _target.Health;
+
+            new HealEffect { Value = 4 }.Apply(_context, _target);
+
+            Assert.AreEqual(before + 4, _target.Health);
+        }
+
+        [Test]
+        public void HealEffect_MoreThanMissing_CapsAtMaxHealth() {
+            int max = _target.Health;
+            _target.LoseHealth(3);
+
+            new HealEffect { Value = 10 }.Apply(_context, _target);
+
+            Assert.AreEqual(max, _target.Health);
+        }
+
+        [Test]
         public void GainStateValueEffect_Apply_AddsToValue() {
             new GainStateValueEffect { ValueType = ActorStateValues.Block, Value = 8 }.Apply(_context, _target);
 
