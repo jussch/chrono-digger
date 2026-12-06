@@ -33,34 +33,44 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
-        public void ApplyTo_StatEffect_ModifiesStat() {
+        public void LevelUp_NoMaxLevel_KeepsLeveling() {
+            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(maxLevel: 0));
+
+            upgrade.LevelUp(5);
+
+            Assert.AreEqual(6, upgrade.Level);
+            Assert.IsFalse(upgrade.IsMaxLevel);
+        }
+
+        [Test]
+        public void ApplyStats_StatEffect_ModifiesStat() {
             var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(effects: HealthEffect(5)));
             var stats = new StatTable<ActorStat>();
 
-            upgrade.ApplyTo(stats);
+            upgrade.ApplyStats(TraitTestHelpers.CreatePlayer(), stats);
 
             Assert.AreEqual((Amount)15, stats.GetValue(_health));
         }
 
         [Test]
-        public void ApplyTo_LevelScaledParameter_ScalesWithLevel() {
+        public void ApplyStats_LevelScaledParameter_ScalesWithLevel() {
             var bonus = TestStats.Parameter("Bonus");
             var parameters = ParameterProfile.LevelBonusProfile(bonus, 0, 5);
             var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(3, parameters, HealthEffect(bonus)));
             upgrade.LevelUp();
             var stats = new StatTable<ActorStat>();
 
-            upgrade.ApplyTo(stats);
+            upgrade.ApplyStats(TraitTestHelpers.CreatePlayer(), stats);
 
             Assert.AreEqual((Amount)20, stats.GetValue(_health));
         }
 
         [Test]
-        public void ApplyTo_TwoEffectsSameStat_BothApply() {
+        public void ApplyStats_TwoEffectsSameStat_BothApply() {
             var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(effects: new[] { HealthEffect(2), HealthEffect(3) }));
             var stats = new StatTable<ActorStat>();
 
-            upgrade.ApplyTo(stats);
+            upgrade.ApplyStats(TraitTestHelpers.CreatePlayer(), stats);
 
             Assert.AreEqual((Amount)15, stats.GetValue(_health));
         }

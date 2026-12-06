@@ -9,8 +9,8 @@ namespace ChronoDigger.Combat {
         public AmountModifier Modifier;
         public ParameterValue Count = 1;
 
-        public override void Apply(UpgradeContext context, int key) {
-            context.Stats.Get(Stat).Add(context.Source, key, GetModifier(context).With(context.Source));
+        public override void ApplyStats(UpgradeContext context, StatTable<ActorStat> stats, int key) {
+            stats.Get(Stat).Add(context.Source, key, GetModifier(context).With(context.Source));
         }
 
         public override string GetEffectText(UpgradeContext context) => $"{GetModifier(context).ToStringValue()} {Stat}";

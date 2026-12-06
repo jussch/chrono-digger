@@ -62,3 +62,7 @@ Not final design, but code should be written to support these.
 ## Implementation notes
 - Upgrade effects (`UpgradeEffect`) are their own system and don't know about traits, so other kinds of upgrade can reuse them. A Trait Upgrade is a list of them.
 - An upgrade's level scales its effects through its `ParameterProfile`, with the level fed in as `ItemLevel`, the same way spell and equipment levels scale actions.
+- An effect has two hooks:
+    - `ApplyStats` runs every time the player's stats are built (e.g. +5 Max Health), so it must give the same result each time.
+    - `OnGained` runs once each time the upgrade is gained, when first taken and on each level up (e.g. level up a random spell).
+    - Gaining goes through `TraitUpgradeGranter.Grant`, which throws if the upgrade is already at its max level.

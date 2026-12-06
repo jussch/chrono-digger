@@ -44,9 +44,17 @@ namespace ChronoDigger.Combat {
             },
         };
 
+        public static readonly TraitUpgradeDefinition Practice = new TraitUpgradeDefinition {
+            DisplayName = "Practice",
+            Traits = new List<TraitDefinition> { Sorcery },
+            Rarity = TraitRarity.Common,
+            MaxLevel = 0,
+            Effects = new List<UpgradeEffect> { new LevelUpSpellEffect() },
+        };
+
         public static IEnumerable<TraitDefinition> Traits =>
             new[] { Frost, Flaming, Sorcery, Fighting, Defensive, Hearty };
-        public static IEnumerable<TraitUpgradeDefinition> Upgrades => new[] { Brawn, MagicAttunement, Frostfire };
+        public static IEnumerable<TraitUpgradeDefinition> Upgrades => new[] { Brawn, MagicAttunement, Frostfire, Practice };
 
         private static TraitDefinition Trait(string name) => new TraitDefinition { DisplayName = name };
     }

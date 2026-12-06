@@ -13,16 +13,29 @@ namespace ChronoDigger.Combat {
             SlotState.Level = 1;
         }
 
-        public void ApplyTo(StatTable<ActorStat> stats) {
-            var parameters = Definition.ParameterProfile.Tabulate(stats, SlotState.BuildStatTable());
-            var context = new UpgradeContext(stats, parameters, this);
+        public void ApplyStats(Player player, StatTable<ActorStat> stats) {
+            var context = CreateContext(player, stats);
             for (int i = 0; i < Definition.Effects.Count; i++) {
-                Definition.Effects[i].Apply(context, i);
+                Definition.Effects[i].ApplyStats(context, stats, i);
             }
         }
 
+        /// <summary>Runs each effect's one-off part. Call once per gain; <see cref="TraitUpgradeGranter"/> does.</summary>
+        public void ApplyGained(Player player, Random random) {
+            var context = CreateContext(player, player.CreateStatTable());
+            foreach (var effect in Definition.Effects) {
+                effect.OnGained(context, random);
+            }
+        }
+
+        private UpgradeContext CreateContext(Player player, StatTable<ActorStat> stats) =>
+            new UpgradeContext(player, Definition.ParameterProfile.Tabulate(stats, SlotState.BuildStatTable()), this);
+
         // ILevelable
-        /// <summary>Stops at the definition's max level.</summary>
-        public void LevelUp(int times = 1) => SlotState.LevelUp(Math.Min(times, Definition.MaxLevel - Level));
+        /// <summary>Stops at the definition's max level, if it has one.</summary>
+        public void LevelUp(int times = 1) {
+            if (Definition.HasMaxLevel) times = Math.Min(times, Definition.MaxLevel - Level);
+            if (times > 0) SlotState.LevelUp(times);
+        }
     }
 }

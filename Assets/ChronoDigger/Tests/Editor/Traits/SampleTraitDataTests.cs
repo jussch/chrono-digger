@@ -1,3 +1,4 @@
+using System;
 using ChronoDigger.Combat;
 using NUnit.Framework;
 
@@ -9,18 +10,20 @@ namespace ChronoDigger.Tests {
                 Assert.IsFalse(string.IsNullOrEmpty(upgrade.DisplayName));
                 Assert.That(upgrade.Traits.Count, Is.InRange(1, 2), upgrade.DisplayName);
                 CollectionAssert.AllItemsAreNotNull(upgrade.Traits, upgrade.DisplayName);
-                Assert.GreaterOrEqual(upgrade.MaxLevel, 1, upgrade.DisplayName);
                 Assert.IsNotEmpty(upgrade.Effects, upgrade.DisplayName);
             }
         }
 
         [Test]
-        public void Upgrades_AtMaxLevel_ApplyWithoutError() {
+        public void Upgrades_GrantedRepeatedly_DoNotThrow() {
             foreach (var upgrade in SampleTraitData.Upgrades) {
-                var instance = TraitUpgradeInstance.Create(upgrade);
-                instance.LevelUp(upgrade.MaxLevel);
+                var player = SamplePlayerData.CreatePlayer();
+                int times = upgrade.HasMaxLevel ? upgrade.MaxLevel : 3;
 
-                Assert.DoesNotThrow(() => instance.ApplyTo(new StatTable<ActorStat>()), upgrade.DisplayName);
+                Assert.DoesNotThrow(() => {
+                    for (int i = 0; i < times; i++) TraitUpgradeGranter.Grant(player, upgrade, new Random(1));
+                    player.CreateStatTable();
+                }, upgrade.DisplayName);
             }
         }
 

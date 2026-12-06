@@ -20,7 +20,7 @@ namespace ChronoDigger.Combat {
             StatModifierProfile<ItemStat, ActorStat>.ApplyAll(statTable, Equipment.Cast<IActorStatProvider>());
             // After equipment, so upgrade parameters can read stats equipment has modified.
             foreach (var upgrade in TraitUpgrades) {
-                upgrade.ApplyTo(statTable);
+                upgrade.ApplyStats(this, statTable);
             }
             return statTable;
         }
