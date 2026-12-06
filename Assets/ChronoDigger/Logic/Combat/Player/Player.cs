@@ -8,6 +8,7 @@ namespace ChronoDigger.Combat {
         public StatProfile<ActorStat> StartingStats;
         public List<SpellInstance> Spells;
         public List<EquipmentInstance> Equipment;
+        public List<TraitUpgradeInstance> TraitUpgrades = new List<TraitUpgradeInstance>();
         /// <summary>Null starts the fight from full stats.</summary>
         public ActorState PlayerState;
 
@@ -17,8 +18,14 @@ namespace ChronoDigger.Combat {
         public StatTable<ActorStat> CreateStatTable() {
             var statTable = new StatTable<ActorStat>(StartingStats);
             StatModifierProfile<ItemStat, ActorStat>.ApplyAll(statTable, Equipment.Cast<IActorStatProvider>());
+            // After equipment, so upgrade parameters can read stats equipment has modified.
+            foreach (var upgrade in TraitUpgrades) {
+                upgrade.ApplyTo(statTable);
+            }
             return statTable;
         }
+
+        public TraitTable CreateTraitTable() => new TraitTable(Spells.Cast<ITraitSource>().Concat(Equipment));
 
         public ActorAlignments ActorAlignment => ActorAlignments.Player;
 

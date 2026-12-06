@@ -67,6 +67,25 @@ namespace ChronoDigger.Tests {
             };
         }
 
+        public static TraitDefinition Trait(string name) => new TraitDefinition { DisplayName = name };
+
+        public static TraitUpgradeDefinition TraitUpgrade(int maxLevel = 1, ParameterProfile parameters = null,
+                params UpgradeEffect[] effects) {
+            return new TraitUpgradeDefinition {
+                DisplayName = "Test Upgrade", MaxLevel = maxLevel,
+                ParameterProfile = parameters ?? new ParameterProfile(),
+                Effects = new List<UpgradeEffect>(effects),
+            };
+        }
+
+        public static SpellDefinition Spell(params TraitEntry[] traits)
+            => new SpellDefinition { DisplayName = "Test Spell", ProvidedActions = new ActionDefinition[0],
+                Traits = new List<TraitEntry>(traits) };
+
+        public static EquipmentDefinition Equipment(params TraitEntry[] traits)
+            => new EquipmentDefinition { DisplayName = "Test Equipment", ProvidedActions = new ActionDefinition[0],
+                StatModifiers = new StatModifierProfile<ItemStat, ActorStat>(), Traits = new List<TraitEntry>(traits) };
+
         private static StatProfile<TStat> Profile<TStat>((TStat stat, double value)[] overrides)
                 where TStat : StatDefinition<TStat> {
             var profile = new StatProfile<TStat>();

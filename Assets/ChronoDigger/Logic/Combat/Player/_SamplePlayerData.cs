@@ -8,16 +8,20 @@ namespace ChronoDigger.Combat {
             DisplayName = "Sword",
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>(),
             ProvidedActions = new ActionProvider { Definitions = new List<ActionDefinition>(SampleActionData.SwordActions) },
+            Traits = new List<TraitEntry> { (SampleTraitData.Fighting, 2), SampleTraitData.Defensive },
         };
 
         public static readonly EquipmentDefinition Shield = new EquipmentDefinition {
             DisplayName = "Shield",
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>(),
             ProvidedActions = new ActionProvider { Definitions = new List<ActionDefinition>(SampleActionData.ShieldActions) },
+            Traits = new List<TraitEntry> { SampleTraitData.Defensive, SampleTraitData.Hearty },
         };
 
-        public static readonly SpellDefinition Fireball = CreateSpellDefinition(SampleActionData.CastFireball);
-        public static readonly SpellDefinition IceBlast = CreateSpellDefinition(SampleActionData.CastIceBlast);
+        public static readonly SpellDefinition Fireball = CreateSpellDefinition(SampleActionData.CastFireball,
+            (SampleTraitData.Flaming, 2), SampleTraitData.Sorcery);
+        public static readonly SpellDefinition IceBlast = CreateSpellDefinition(SampleActionData.CastIceBlast,
+            (SampleTraitData.Frost, 2), SampleTraitData.Sorcery);
 
         /// <summary>A fresh player with a sword and fireball, starting from full stats.</summary>
         public static Player CreatePlayer() => new Player {
@@ -36,10 +40,11 @@ namespace ChronoDigger.Combat {
             },
         };
 
-        public static SpellDefinition CreateSpellDefinition(ActionDefinition action) {
+        public static SpellDefinition CreateSpellDefinition(ActionDefinition action, params TraitEntry[] traits) {
             return new SpellDefinition() {
                 DisplayName = action.DisplayName,
                 ProvidedActions = new []{ action },
+                Traits = new List<TraitEntry>(traits),
             };
         }
     }

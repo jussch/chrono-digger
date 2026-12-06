@@ -58,3 +58,7 @@ Not final design, but code should be written to support these.
 - Triggered passives (e.g. Aftershock). Start with stat-buff upgrades.
 - Where player XP and level-ups come from.
 - Starting stat bonuses from trait levels.
+
+## Implementation notes
+- Upgrade effects (`UpgradeEffect`) are their own system and don't know about traits, so other kinds of upgrade can reuse them. A Trait Upgrade is a list of them.
+- An upgrade's level scales its effects through its `ParameterProfile`, with the level fed in as `ItemLevel`, the same way spell and equipment levels scale actions.

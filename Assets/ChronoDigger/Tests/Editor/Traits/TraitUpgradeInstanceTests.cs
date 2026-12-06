@@ -1,0 +1,68 @@
+using ChronoDigger.Combat;
+using Marple.Core;
+using NUnit.Framework;
+
+namespace ChronoDigger.Tests {
+    public class TraitUpgradeInstanceTests {
+        private ActorStat _health;
+
+        [SetUp]
+        public void SetUp() {
+            _health = TestStats.Create("Health", 10);
+        }
+
+        private StatUpgradeEffect HealthEffect(ParameterValue count)
+            => new StatUpgradeEffect { Stat = _health, Modifier = AmountModifier.Raw(1), Count = count };
+
+        [Test]
+        public void Create_NewInstance_StartsAtLevelOne() {
+            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(maxLevel: 3));
+
+            Assert.AreEqual(1, upgrade.Level);
+            Assert.IsFalse(upgrade.IsMaxLevel);
+        }
+
+        [Test]
+        public void LevelUp_PastMaxLevel_StopsAtMax() {
+            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(maxLevel: 3));
+
+            upgrade.LevelUp(5);
+
+            Assert.AreEqual(3, upgrade.Level);
+            Assert.IsTrue(upgrade.IsMaxLevel);
+        }
+
+        [Test]
+        public void ApplyTo_StatEffect_ModifiesStat() {
+            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(effects: HealthEffect(5)));
+            var stats = new StatTable<ActorStat>();
+
+            upgrade.ApplyTo(stats);
+
+            Assert.AreEqual((Amount)15, stats.GetValue(_health));
+        }
+
+        [Test]
+        public void ApplyTo_LevelScaledParameter_ScalesWithLevel() {
+            var bonus = TestStats.Parameter("Bonus");
+            var parameters = ParameterProfile.LevelBonusProfile(bonus, 0, 5);
+            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(3, parameters, HealthEffect(bonus)));
+            upgrade.LevelUp();
+            var stats = new StatTable<ActorStat>();
+
+            upgrade.ApplyTo(stats);
+
+            Assert.AreEqual((Amount)20, stats.GetValue(_health));
+        }
+
+        [Test]
+        public void ApplyTo_TwoEffectsSameStat_BothApply() {
+            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(effects: new[] { HealthEffect(2), HealthEffect(3) }));
+            var stats = new StatTable<ActorStat>();
+
+            upgrade.ApplyTo(stats);
+
+            Assert.AreEqual((Amount)15, stats.GetValue(_health));
+        }
+    }
+}
