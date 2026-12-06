@@ -34,6 +34,7 @@ namespace ChronoDigger.Cli {
 
                 if (state.IsAllEnemiesDead) {
                     End("Victory!");
+                    Thread.Sleep(_tickDelayMs * 3);
                     return CombatOutcome.Victory;
                 }
                 if (state.IsAllPlayersDead) {

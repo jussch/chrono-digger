@@ -40,5 +40,10 @@ namespace ChronoDigger.Combat {
             if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount), amount, "Must not be negative.");
             TimeRemaining = Math.Max(TimeRemaining - amount, 0);
         }
+
+        public void SetBack(int amount) {
+            if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount), amount, "Must not be negative.");
+            TimeRemaining = Math.Min(TimeRemaining + amount, Windup);
+        }
     }
 }

@@ -195,6 +195,10 @@ namespace ChronoDigger.Combat {
             LoseHealth(damage);
         }
 
+        public void Stagger(int value) {
+            CurrentIntent.SetBack(value);
+        }
+
         /**
          * Self State Management
          */

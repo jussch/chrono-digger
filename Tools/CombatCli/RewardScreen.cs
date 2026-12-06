@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using System.Threading;
 using ChronoDigger.Combat;
 using Marple.Core;
 
@@ -28,6 +29,7 @@ namespace ChronoDigger.Cli {
             IDescribable describable = levelable as IDescribable;
 
             _out.WriteLine($"Rewards: {describable?.DisplayName} leveled up!");
+            Thread.Sleep(1200);
         }
     }
 }

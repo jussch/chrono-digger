@@ -93,7 +93,8 @@ namespace ChronoDigger.Combat {
             ParameterProfile = ParameterProfile.LevelBonusProfile(EffectParam, 6, 1),
             Targeting = new SingleActorTargeting { Range = 1 },
             Effects = {
-                new ApplyStatusEffect() { StatusEffectDefinition = StunnedState, Stacks = 1 },
+                // new ApplyStatusEffect() { StatusEffectDefinition = StunnedState, Stacks = 1 },
+                new StaggerEffect() { Value = 3 },
                 new ApplyStatusEffect() { StatusEffectDefinition = VulnerableState, Stacks = EffectParam },
             },
         };
