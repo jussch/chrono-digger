@@ -9,21 +9,24 @@ namespace ChronoDigger.Combat {
         public DamageDescriptor Descriptor = new DamageDescriptor();
 
         public override void Apply(ActionContext context, Actor target) {
-            Amount damage = context.User.ModifyOutgoingDamage(Value.GetValue(context));
+            Amount damage = Value.GetValue(context);
+            DamageInfo info = Descriptor.DefineInfo(context.User);
+            damage = context.User.ModifyOutgoingDamage(damage, info);
             int repeats = ClampRepeats(Repeats.GetValue(context));
             for (int i = 0; i < repeats; i++) {
-                target.TakeDamage(Descriptor.DefineInfo(damage, context.User));
+                target.TakeDamage(damage, info);
             }
         }
 
         public override string GetEffectText(ActionContext context, Actor target) {
-            Amount damage = context.User.ModifyOutgoingDamage(Value.GetValue(context));
-            DamageInfo info = Descriptor.DefineInfo(damage, context.User);
+            DamageInfo info = Descriptor.DefineInfo(context.User);
+            Amount damage = context.User.ModifyOutgoingDamage(Value.GetValue(context), info);
             return FormatText(target.ModifyIncomingDamage(damage, info), context);
         }
 
         public override string GetEffectText(ActionContext context) {
-            return FormatText(context.User.ModifyOutgoingDamage(Value.GetValue(context)), context);
+            DamageInfo info = Descriptor.DefineInfo(context.User);
+            return FormatText(context.User.ModifyOutgoingDamage(Value.GetValue(context), info), context);
         }
 
         private string FormatText(Amount damage, ActionContext context) {

@@ -15,7 +15,6 @@ namespace ChronoDigger.Combat {
     /// For describing an instance of damage.
     /// </summary>
     public struct DamageInfo {
-        public Amount Value;
         public Actor Source;
         public List<DamageType> Types;
         public DamageFlags Flags;

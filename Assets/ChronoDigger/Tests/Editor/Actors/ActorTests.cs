@@ -93,7 +93,7 @@ namespace ChronoDigger.Tests {
             actor.GainBlock(2);
             actor.GainTemporaryValue(ActorStateValues.Block, 3, 3);
 
-            actor.TakeDamage(new DamageInfo { Value = 4 });
+            actor.TakeDamage(4, new DamageInfo());
 
             Assert.AreEqual(1, actor.Block);
             Assert.AreEqual(1, actor.GetBaseStateValue(ActorStateValues.Block));
@@ -105,7 +105,7 @@ namespace ChronoDigger.Tests {
             var actor = CreateActor();
             actor.GainTemporaryValue(ActorStateValues.Block, 3, 3);
 
-            actor.TakeDamage(new DamageInfo { Value = 5 });
+            actor.TakeDamage(5, new DamageInfo());
 
             Assert.AreEqual(0, actor.Block);
             Assert.AreEqual(MaxHealth(actor) - 2, actor.Health);

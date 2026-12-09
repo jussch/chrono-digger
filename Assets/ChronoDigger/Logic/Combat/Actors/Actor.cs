@@ -158,9 +158,8 @@ namespace ChronoDigger.Combat {
             };
         }
 
-        public void TakeDamage(DamageInfo damageInfo) {
-            Amount damage = ModifyIncomingDamage(damageInfo.Value, damageInfo);
-            ApplyDamage(damage.ToInt(), damageInfo);
+        public void TakeDamage(Amount damage, DamageInfo damageInfo) {
+            ApplyDamage(ModifyIncomingDamage(damage, damageInfo).ToInt(), damageInfo);
         }
 
         public Amount ModifyOutgoingDamage(Amount damage, DamageInfo damageInfo) {

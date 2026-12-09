@@ -56,6 +56,9 @@ namespace ChronoDigger.Combat {
             DisplayName = "Warrior", DefaultValue = 0, Category = StatCategory.Class,
         };
 
+        /**
+         * Resistances
+         */
         public static readonly ActorStat PhysicalResistance = new ActorStat {
             DisplayName = "Physical Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
         };
@@ -88,6 +91,9 @@ namespace ChronoDigger.Combat {
             DisplayName = "Dark Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
         };
 
+        /**
+         * Amplification
+         */
         public static readonly ActorStat PhysicalAmplification = new ActorStat {
             DisplayName = "Physical Amplification", DefaultValue = 100, Category = StatCategory.Amplification,
         };
@@ -120,6 +126,9 @@ namespace ChronoDigger.Combat {
             DisplayName = "Dark Amplification", DefaultValue = 100, Category = StatCategory.Amplification,
         };
 
+        /**
+         * Item Stats
+         */
         public static readonly ItemStat ItemLevel = new ItemStat {
             DisplayName = "Level", DefaultValue = 0, Category = StatCategory.Misc,
         };
@@ -127,6 +136,9 @@ namespace ChronoDigger.Combat {
             DisplayName = "Variance", DefaultValue = 0, Category = StatCategory.Misc,
         };
 
+        /**
+         * Damage Types
+         */
         public static readonly DamageType Physical = new DamageType {
             DisplayName = "Physical", ResistanceStat = PhysicalResistance, AmplificationStat = PhysicalAmplification,
         };
