@@ -8,8 +8,6 @@ namespace ChronoDigger.Combat {
     /// is a one-file change. Values are placeholders.
     /// </summary>
     public static class SampleStatData {
-        public const double ManaPerWizardry = 5;
-
         public static readonly ActorStat MaxHealth = new ActorStat {
             DisplayName = "Max Health", DefaultValue = 100, Category = StatCategory.Combat,
         };
@@ -48,12 +46,17 @@ namespace ChronoDigger.Combat {
         public static readonly ActorStat Wizardry = new ActorStat {
             DisplayName = "Wizardry", DefaultValue = 0, Category = StatCategory.Class,
             Derivations = new List<StatModifier<ActorStat>> {
-                new StatModifier<ActorStat> { Stat = MaxMana, Modifier = AmountModifier.Raw(ManaPerWizardry) },
+                new StatModifier<ActorStat> { Stat = MaxMana, Modifier = AmountModifier.Raw(2) },
+                new StatModifier<ActorStat> { Stat = ManaRegen, Modifier = AmountModifier.Raw(1), Fraction = 3 },
             },
         };
 
         public static readonly ActorStat Warrior = new ActorStat {
             DisplayName = "Warrior", DefaultValue = 0, Category = StatCategory.Class,
+            Derivations = new List<StatModifier<ActorStat>> {
+                new StatModifier<ActorStat> { Stat = MaxHealth, Modifier = AmountModifier.Raw(4) },
+                new StatModifier<ActorStat> { Stat = HealthRegen, Modifier = AmountModifier.Raw(1), Fraction = 3 },
+            },
         };
 
         /**
@@ -131,6 +134,9 @@ namespace ChronoDigger.Combat {
          */
         public static readonly ItemStat ItemLevel = new ItemStat {
             DisplayName = "Level", DefaultValue = 0, Category = StatCategory.Misc,
+        };
+        public static readonly ItemStat Stacks = new ItemStat {
+            DisplayName = "Stacks", DefaultValue = 0, Category = StatCategory.Misc,
         };
         public static readonly ItemStat Variance = new ItemStat {
             DisplayName = "Variance", DefaultValue = 0, Category = StatCategory.Misc,

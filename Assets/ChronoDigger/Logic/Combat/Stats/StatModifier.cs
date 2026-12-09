@@ -33,10 +33,18 @@ namespace ChronoDigger.Combat {
                 MaxMultiplier = maxMultiplier,
             };
         }
-
+        
         public static implicit operator StatModifier<TStat>((TStat stat, AmountModifier modifier) quick) =>
             Create(quick.stat, quick.modifier);
         public static implicit operator StatModifier<TStat>((TStat stat, AmountModifier modifier, int fraction) quick) =>
             Create(quick.stat, quick.modifier, quick.fraction);
+        public static implicit operator StatModifier<TStat>((TStat stat, AmountModifier modifier, int fraction, int maxMult) quick) =>
+            Create(quick.stat, quick.modifier, quick.fraction, quick.maxMult);
+        public static implicit operator StatModifier<TStat>((TStat stat, Amount rawModifier) quick) =>
+            Create(quick.stat, AmountModifier.Raw(quick.rawModifier));
+        public static implicit operator StatModifier<TStat>((TStat stat, Amount rawModifier, int fraction) quick) =>
+            Create(quick.stat, AmountModifier.Raw(quick.rawModifier), quick.fraction);
+        public static implicit operator StatModifier<TStat>((TStat stat, Amount rawModifier, int fraction, int maxMult) quick) =>
+            Create(quick.stat, AmountModifier.Raw(quick.rawModifier), quick.fraction, quick.maxMult);
     }
 }

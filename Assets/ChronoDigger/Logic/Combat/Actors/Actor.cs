@@ -233,6 +233,7 @@ namespace ChronoDigger.Combat {
                 existing.Reload();
                 existing.ApplyToStatTable(Stats);
             } else {
+                statusEffect.SetTarget(this);
                 _state.StatusEffects.Add(statusEffect);
                 statusEffect.ApplyToStatTable(Stats);
             }

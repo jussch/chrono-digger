@@ -10,6 +10,9 @@ namespace ChronoDigger.Combat {
 
         public bool StacksMultiplyModifiers;
         public List<StatModifier<ActorStat>> StatModifiers = new List<StatModifier<ActorStat>>();
+        
+        public int CycleTime = 1;
+        public List<ActionEffect> CycleEffects = new List<ActionEffect>();
 
         // Unity draws a [Flags] enum as a multi-select mask dropdown.
         public StatusFlags Flags;

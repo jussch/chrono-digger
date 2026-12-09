@@ -23,6 +23,31 @@ namespace ChronoDigger.Combat {
             return this;
         }
 
+        public ParameterProfile Add(ParameterDefinition parameter, double baseValue) {
+            Parameters.Add(new Entry(parameter, baseValue));
+            return this;
+        }
+
+        public ParameterProfile Add(ParameterDefinition parameter, StatModifier<ItemStat> itemStatModifier) {
+            var entry = Parameters.Find(x => x.Parameter == parameter);
+            if (entry == null) {
+                throw new ArgumentOutOfRangeException();
+            }
+            
+            entry.ItemStatModifiers.Add(itemStatModifier);
+            return this;
+        }
+        
+        public ParameterProfile Add(ParameterDefinition parameter, StatModifier<ActorStat> actorStatModifier) {
+            var entry = Parameters.Find(x => x.Parameter == parameter);
+            if (entry == null) {
+                throw new ArgumentOutOfRangeException();
+            }
+            
+            entry.ActorStatModifiers.Add(actorStatModifier);
+            return this;
+        }
+
         /**
          * Subclasses
          */

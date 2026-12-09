@@ -11,6 +11,7 @@ namespace ChronoDigger.Combat {
         public static readonly ParameterDefinition BlockParam = new ParameterDefinition();
         public static readonly ParameterDefinition EffectParam = new ParameterDefinition();
         public static readonly ParameterDefinition HealParam = new ParameterDefinition();
+        public static readonly ParameterDefinition CooldownParam = new ParameterDefinition();
 
         /**
          * Statuses
@@ -67,21 +68,42 @@ namespace ChronoDigger.Combat {
          */
         public static readonly ActionDefinition SwingSword = new ActionDefinition {
             DisplayName = "Swing Sword", Category = ActionCategory.Equipment, Windup = 2, Cooldown = 0,
-            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 6, 2),
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 6, 2)
+                .Add(DamageParam, (Stat.Warrior, 1)),
+            Targeting = new SingleActorTargeting { Range = 1 },
+            Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Physical } },
+        };
+        
+        public static readonly ActionDefinition QuickStab = new ActionDefinition {
+            DisplayName = "QuickStab", Category = ActionCategory.Equipment, Windup = 1, Cooldown = CooldownParam,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 6, 2)
+                .Add(DamageParam, (Stat.Warrior, 1))
+                .Add(CooldownParam, 6)
+                .Add(CooldownParam, (Stat.ItemLevel, -1, 2, 2)),
             Targeting = new SingleActorTargeting { Range = 1 },
             Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Physical } },
         };
 
         public static readonly ActionDefinition Parry = new ActionDefinition {
             DisplayName = "Parry", Category = ActionCategory.Equipment, Windup = 1, Cooldown = 5,
-            ParameterProfile = ParameterProfile.LevelBonusProfile(BlockParam, 12, 3),
+            ParameterProfile = ParameterProfile.LevelBonusProfile(BlockParam, 12, 3)
+                .Add(BlockParam, (Stat.Warrior, 1)),
+            Targeting = new SelfTargeting(),
+            Effects = { new GainTemporaryStateValueEffect() { ValueType = ActorStateValues.Block, Value = BlockParam, Time = 2 } },
+        };
+        
+        public static readonly ActionDefinition FlashParry = new ActionDefinition {
+            DisplayName = "Flash Parry", Category = ActionCategory.Equipment, Windup = 0, Cooldown = 12,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(BlockParam, 4, 1)
+                .Add(BlockParam, (Stat.Warrior, 1, 2)),
             Targeting = new SelfTargeting(),
             Effects = { new GainTemporaryStateValueEffect() { ValueType = ActorStateValues.Block, Value = BlockParam, Time = 2 } },
         };
 
         public static readonly ActionDefinition Guard = new ActionDefinition {
             DisplayName = "Guard", Category = ActionCategory.Equipment, Windup = 2, Cooldown = 10,
-            ParameterProfile = ParameterProfile.LevelBonusProfile(BlockParam, 15, 3),
+            ParameterProfile = ParameterProfile.LevelBonusProfile(BlockParam, 15, 3)
+                .Add(BlockParam, (Stat.Warrior, 1)),
             Targeting = new SelfTargeting(),
             Effects = {
                 new GainTemporaryStateValueEffect() { ValueType = ActorStateValues.Block, Value = BlockParam, Time = 5 }
@@ -101,20 +123,43 @@ namespace ChronoDigger.Combat {
 
         public static readonly ActionDefinition CastFireball = new ActionDefinition {
             DisplayName = "Cast Fireball", Category = ActionCategory.Spell, Windup = 3, Cooldown = 0,
-            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 12, 3),
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 12, 3)
+                .Add(DamageParam, (Stat.Wizardry, 1)),
             Targeting = new SingleActorTargeting { Range = 3 },
             Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 3 } },
             Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Fire } },
         };
+        
+        public static readonly ActionDefinition CastMagicMissile = new ActionDefinition {
+            DisplayName = "Cast Magic Missile", Category = ActionCategory.Spell, Windup = 2, Cooldown = 0,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 10, 2)
+                .Add(DamageParam, (Stat.Wizardry, 1)),
+            Targeting = new SingleActorTargeting { Range = 3 },
+            Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 5 } },
+            Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Magical } },
+        };
 
         public static readonly ActionDefinition CastIceBlast = new ActionDefinition {
             DisplayName = "Cast Ice Blast", Category = ActionCategory.Spell, Windup = 4, Cooldown = 8,
-            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 20, 5),
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 20, 5)
+                .Add(DamageParam, (Stat.Wizardry, 2)),
             Targeting = new SingleActorTargeting { Range = 3 },
             Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 8 } },
             Effects = {
                 new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Cold },
                 new ApplyStatusEffect { StatusEffectDefinition = SlowedState, Stacks = 4 },
+            },
+        };
+
+        public static readonly ActionDefinition CastThunderClap = new ActionDefinition {
+            DisplayName = "Cast Thunder Clap", Category = ActionCategory.Spell, Windup = 3, Cooldown = 12,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 10, 2)
+                .Add(DamageParam, (Stat.Wizardry, 1)),
+            Targeting = new AllActorsTargeting() { TargetAlignment = ActorAlignmentTargetTypes.Foe},
+            Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 5 } },
+            Effects = {
+                new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Lightning },
+                new ApplyStatusEffect { StatusEffectDefinition = DazedState, Stacks = 1 },
             },
         };
 

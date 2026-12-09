@@ -17,7 +17,16 @@ namespace ChronoDigger.Combat {
             DisplayName = "Brawn",
             Traits = new List<TraitDefinition> { Hearty },
             Rarity = TraitRarity.Common,
-            MaxLevel = 3,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(BonusParam, 0, 5),
+            Effects = new List<UpgradeEffect> {
+                new StatUpgradeEffect { Stat = Stat.MaxHealth, Modifier = AmountModifier.Raw(1), Count = BonusParam },
+            },
+        };
+
+        public static readonly TraitUpgradeDefinition IronSkin = new TraitUpgradeDefinition {
+            DisplayName = "IronSkin",
+            Traits = new List<TraitDefinition> { Defensive },
+            Rarity = TraitRarity.Common,
             ParameterProfile = ParameterProfile.LevelBonusProfile(BonusParam, 0, 5),
             Effects = new List<UpgradeEffect> {
                 new StatUpgradeEffect { Stat = Stat.MaxHealth, Modifier = AmountModifier.Raw(1), Count = BonusParam },
@@ -54,7 +63,7 @@ namespace ChronoDigger.Combat {
 
         public static IEnumerable<TraitDefinition> Traits =>
             new[] { Frost, Flaming, Sorcery, Fighting, Defensive, Hearty };
-        public static IEnumerable<TraitUpgradeDefinition> Upgrades => new[] { Brawn, MagicAttunement, Frostfire, Practice };
+        public static IEnumerable<TraitUpgradeDefinition> Upgrades => new[] { Brawn, IronSkin, MagicAttunement, Frostfire, Practice };
 
         private static TraitDefinition Trait(string name) => new TraitDefinition { DisplayName = name };
     }

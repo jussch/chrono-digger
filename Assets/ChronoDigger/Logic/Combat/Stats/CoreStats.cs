@@ -1,7 +1,7 @@
 namespace ChronoDigger.Combat {
     /// <summary>
-    /// Registry of the few stats engine code names directly. Everything else is reached
-    /// through data (DamageType.ResistanceStat, spell fields, equipment).
+    /// Registry of the stats code names directly, including each damage type's resistance
+    /// and amplification. Everything else is reached through data (spell fields, equipment).
     /// </summary>
     // [CreateAssetMenu(menuName = "Combat/Core Stats")]
     public class CoreStats /* : ScriptableObject */ {
@@ -10,7 +10,13 @@ namespace ChronoDigger.Combat {
                          IncomingDamage, OutgoingDamage, ActionSpeed,
                          Defence, Wizardry, Warrior;
 
-        public ItemStat ItemLevel, Variance;
+        public ActorStat PhysicalResistance, MagicalResistance, FireResistance, ColdResistance,
+                         MentalResistance, LightningResistance, HolyResistance, DarkResistance;
+
+        public ActorStat PhysicalAmplification, MagicalAmplification, FireAmplification, ColdAmplification,
+                         MentalAmplification, LightningAmplification, HolyAmplification, DarkAmplification;
+
+        public ItemStat ItemLevel, Stacks, Variance;
 
         private static CoreStats _instance;
 
@@ -40,7 +46,24 @@ namespace ChronoDigger.Combat {
             Defence = SampleStatData.Defence,
             Wizardry = SampleStatData.Wizardry,
             Warrior = SampleStatData.Warrior,
+            PhysicalResistance = SampleStatData.PhysicalResistance,
+            MagicalResistance = SampleStatData.MagicalResistance,
+            FireResistance = SampleStatData.FireResistance,
+            ColdResistance = SampleStatData.ColdResistance,
+            MentalResistance = SampleStatData.MentalResistance,
+            LightningResistance = SampleStatData.LightningResistance,
+            HolyResistance = SampleStatData.HolyResistance,
+            DarkResistance = SampleStatData.DarkResistance,
+            PhysicalAmplification = SampleStatData.PhysicalAmplification,
+            MagicalAmplification = SampleStatData.MagicalAmplification,
+            FireAmplification = SampleStatData.FireAmplification,
+            ColdAmplification = SampleStatData.ColdAmplification,
+            MentalAmplification = SampleStatData.MentalAmplification,
+            LightningAmplification = SampleStatData.LightningAmplification,
+            HolyAmplification = SampleStatData.HolyAmplification,
+            DarkAmplification = SampleStatData.DarkAmplification,
             ItemLevel = SampleStatData.ItemLevel,
+            Stacks = SampleStatData.Stacks,
             Variance = SampleStatData.Variance,
         };
     }
