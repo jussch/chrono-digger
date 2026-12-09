@@ -49,7 +49,7 @@ namespace ChronoDigger.Combat {
             Traits = new List<TraitDefinition> { Sorcery },
             Rarity = TraitRarity.Common,
             MaxLevel = 0,
-            Effects = new List<UpgradeEffect> { new LevelUpSpellEffect() },
+            Effects = new List<UpgradeEffect> { new LevelUpComponentEffect() { Randomize = true }, },
         };
 
         public static IEnumerable<TraitDefinition> Traits =>

@@ -5,7 +5,7 @@ using ChronoDigger.Utils;
 using NUnit.Framework;
 
 namespace ChronoDigger.Tests {
-    public class LevelUpSpellEffectTests {
+    public class LevelUpComponentEffectTests {
         private sealed class Source : DescribableObject { }
 
         private static Player PlayerWithSpells(int count) =>
@@ -14,7 +14,7 @@ namespace ChronoDigger.Tests {
         private static int TotalSpellLevels(Player player) => player.Spells.Sum(spell => spell.SlotState.Level);
 
         private static void Gain(Player player, ParameterValue count, Random random) {
-            var effect = new LevelUpSpellEffect { Count = count };
+            var effect = new LevelUpComponentEffect { Count = count };
             effect.OnGained(new UpgradeContext(player, new ParameterTable(), new Source()), random);
         }
 
