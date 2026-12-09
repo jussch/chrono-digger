@@ -8,6 +8,7 @@ namespace ChronoDigger.Combat {
         None = 0,
         IgnoreBlock = 1 << 0,
         IgnoreResistances = 1 << 1,
+        IgnoreAmplification = 1 << 2,
     }
 
     /// <summary>

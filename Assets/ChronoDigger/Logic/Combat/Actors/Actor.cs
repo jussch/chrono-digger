@@ -163,9 +163,17 @@ namespace ChronoDigger.Combat {
             ApplyDamage(damage.ToInt(), damageInfo);
         }
 
-        public Amount ModifyOutgoingDamage(Amount damage) {
+        public Amount ModifyOutgoingDamage(Amount damage, DamageInfo damageInfo) {
             damage *= Stats.Get(Stat.OutgoingDamage).AsPercent();
 
+            if (!damageInfo.HasFlags(DamageFlags.IgnoreAmplification) && damageInfo.Types != null) {
+                foreach (DamageType type in damageInfo.Types) {
+                    if (type != null) {
+                        damage = DamageMath.ApplyAmplification(damage, Stats.GetValue(type.AmplificationStat));
+                    }
+                }
+            }
+            
             return damage;
         }
 

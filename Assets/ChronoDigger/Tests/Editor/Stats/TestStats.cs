@@ -35,8 +35,8 @@ namespace ChronoDigger.Tests {
             return profile;
         }
 
-        public static DamageType DamageType(string name, ActorStat resistanceStat)
-            => new DamageType { DisplayName = name, ResistanceStat = resistanceStat };
+        public static DamageType DamageType(string name, ActorStat resistanceStat, ActorStat amplificationStat = null)
+            => new DamageType { DisplayName = name, ResistanceStat = resistanceStat, AmplificationStat = amplificationStat };
 
         public static ParameterDefinition Parameter(string name, double defaultValue = 0)
             => new ParameterDefinition { DisplayName = name, DefaultValue = defaultValue };

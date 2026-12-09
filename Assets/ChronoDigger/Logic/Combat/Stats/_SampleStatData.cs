@@ -72,6 +72,54 @@ namespace ChronoDigger.Combat {
             DisplayName = "Cold Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
         };
 
+        public static readonly ActorStat MentalResistance = new ActorStat {
+            DisplayName = "Mental Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
+        };
+
+        public static readonly ActorStat LightningResistance = new ActorStat {
+            DisplayName = "Lightning Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
+        };
+
+        public static readonly ActorStat HolyResistance = new ActorStat {
+            DisplayName = "Holy Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
+        };
+
+        public static readonly ActorStat DarkResistance = new ActorStat {
+            DisplayName = "Dark Resistance", DefaultValue = 0, Category = StatCategory.Resistance,
+        };
+
+        public static readonly ActorStat PhysicalAmplification = new ActorStat {
+            DisplayName = "Physical Amplification", DefaultValue = 100, Category = StatCategory.Amplification,
+        };
+
+        public static readonly ActorStat MagicalAmplification = new ActorStat {
+            DisplayName = "Magical Amplification", DefaultValue = 100, Category = StatCategory.Amplification,
+        };
+
+        public static readonly ActorStat FireAmplification = new ActorStat {
+            DisplayName = "Fire Amplification", DefaultValue = 100, Category = StatCategory.Amplification,
+        };
+
+        public static readonly ActorStat ColdAmplification = new ActorStat {
+            DisplayName = "Cold Amplification", DefaultValue = 100, Category = StatCategory.Amplification,
+        };
+
+        public static readonly ActorStat MentalAmplification = new ActorStat {
+            DisplayName = "Mental Amplification", DefaultValue = 100, Category = StatCategory.Amplification,
+        };
+
+        public static readonly ActorStat LightningAmplification = new ActorStat {
+            DisplayName = "Lightning Amplification", DefaultValue = 100, Category = StatCategory.Amplification,
+        };
+
+        public static readonly ActorStat HolyAmplification = new ActorStat {
+            DisplayName = "Holy Amplification", DefaultValue = 100, Category = StatCategory.Amplification,
+        };
+
+        public static readonly ActorStat DarkAmplification = new ActorStat {
+            DisplayName = "Dark Amplification", DefaultValue = 100, Category = StatCategory.Amplification,
+        };
+
         public static readonly ItemStat ItemLevel = new ItemStat {
             DisplayName = "Level", DefaultValue = 0, Category = StatCategory.Misc,
         };
@@ -80,19 +128,35 @@ namespace ChronoDigger.Combat {
         };
 
         public static readonly DamageType Physical = new DamageType {
-            DisplayName = "Physical", ResistanceStat = PhysicalResistance,
+            DisplayName = "Physical", ResistanceStat = PhysicalResistance, AmplificationStat = PhysicalAmplification,
         };
 
         public static readonly DamageType Magical = new DamageType {
-            DisplayName = "Magical", ResistanceStat = MagicalResistance,
+            DisplayName = "Magical", ResistanceStat = MagicalResistance, AmplificationStat = MagicalAmplification,
         };
 
         public static readonly DamageType Fire = new DamageType {
-            DisplayName = "Fire", ResistanceStat = FireResistance,
+            DisplayName = "Fire", ResistanceStat = FireResistance, AmplificationStat = FireAmplification,
         };
 
         public static readonly DamageType Cold = new DamageType {
-            DisplayName = "Cold", ResistanceStat = ColdResistance,
+            DisplayName = "Cold", ResistanceStat = ColdResistance, AmplificationStat = ColdAmplification,
+        };
+
+        public static readonly DamageType Mental = new DamageType {
+            DisplayName = "Mental", ResistanceStat = MentalResistance, AmplificationStat = MentalAmplification,
+        };
+
+        public static readonly DamageType Lightning = new DamageType {
+            DisplayName = "Lightning", ResistanceStat = LightningResistance, AmplificationStat = LightningAmplification,
+        };
+
+        public static readonly DamageType Holy = new DamageType {
+            DisplayName = "Holy", ResistanceStat = HolyResistance, AmplificationStat = HolyAmplification,
+        };
+
+        public static readonly DamageType Dark = new DamageType {
+            DisplayName = "Dark", ResistanceStat = DarkResistance, AmplificationStat = DarkAmplification,
         };
     }
 }

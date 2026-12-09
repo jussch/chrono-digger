@@ -14,7 +14,7 @@ namespace ChronoDigger.Tests {
         private static int TotalSpellLevels(Player player) => player.Spells.Sum(spell => spell.SlotState.Level);
 
         private static void Gain(Player player, ParameterValue count, Random random) {
-            var effect = new LevelUpComponentEffect { Count = count };
+            var effect = new LevelUpComponentEffect { Count = count, Randomize = true };
             effect.OnGained(new UpgradeContext(player, new ParameterTable(), new Source()), random);
         }
 

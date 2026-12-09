@@ -11,5 +11,9 @@ namespace ChronoDigger.Combat {
         public static Amount ApplyResistance(Amount damage, Amount resistance) {
             return damage * DiminishingReduction(resistance);
         }
+
+        public static Amount ApplyAmplification(Amount damage, Amount amplification) {
+            return damage * amplification.AsPercent();
+        }
     }
 }
