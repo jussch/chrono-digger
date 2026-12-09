@@ -23,7 +23,7 @@ namespace ChronoDigger.Cli {
                 TextReader input, TextWriter output, bool echoInput, int maxTicks, int actionDelayMs, int tickDelayMs) {
             _encounters = encounters;
             _random = new Random(seed);
-            _rewardScreen = new RewardScreen(output);
+            _rewardScreen = new RewardScreen(input, output, echoInput);
             _in = input;
             _out = output;
             _echoInput = echoInput;
@@ -51,7 +51,10 @@ namespace ChronoDigger.Cli {
                 _player.PlayerState = engine.State.FirstPlayer.SaveState();
 
                 // Between combats: the reward screen.
-                _rewardScreen.Show(_player, _random);
+                if (!_rewardScreen.Show(_player, _random)) {
+                    _out.WriteLine($"Run over. Combats won: {combatNumber}.");
+                    return;
+                }
 
                 encounterName = PickEncounter();
             }

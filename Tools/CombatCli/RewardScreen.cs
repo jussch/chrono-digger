@@ -1,35 +1,90 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Collections.Generic;
-using System.Threading;
 using ChronoDigger.Combat;
-using Marple.Core;
 
 namespace ChronoDigger.Cli {
-    /// <summary>
-    /// Placeholder for the reward screen shown after each victory. This is where the player will
-    /// pick rewards and change <see cref="Player.Spells"/>, <see cref="Player.Equipment"/>, etc.
-    /// before the next combat starts.
-    /// </summary>
+    /// <summary>Shown after each victory: offers trait upgrades and grants the one the player picks.</summary>
     public class RewardScreen {
+        private const int OfferSize = 3;
+
+        private readonly TextReader _in;
         private readonly TextWriter _out;
+        private readonly bool _echoInput;
 
-        public RewardScreen(TextWriter output) {
+        public RewardScreen(TextReader input, TextWriter output, bool echoInput) {
+            _in = input;
             _out = output;
+            _echoInput = echoInput;
         }
 
-        public void Show(Player player, Random random) {
+        /// <summary>Returns false when the user quits or input ends.</summary>
+        public bool Show(Player player, Random random) {
+            var offer = PickOffer(player, random);
             _out.WriteLine();
+            if (offer.Count == 0) {
+                _out.WriteLine("Rewards: no trait upgrades left to offer.");
+                return true;
+            }
 
-            List<ILevelable> levelables = player.Equipment.Cast<ILevelable>()
-                .Concat(player.Spells).ToList();
-            var levelable = levelables[random.Next(levelables.Count)];
-            levelable.LevelUp(1);
-            IDescribable describable = levelable as IDescribable;
+            while (true) {
+                _out.WriteLine("Rewards: choose a trait upgrade:");
+                for (int i = 0; i < offer.Count; i++) {
+                    _out.WriteLine($"  {i + 1}) {Describe(player, offer[i])}");
+                }
 
-            _out.WriteLine($"Rewards: {describable?.DisplayName} leveled up!");
-            Thread.Sleep(1200);
+                _out.Write("> ");
+                string line = _in.ReadLine();
+                if (line == null) {
+                    _out.WriteLine();
+                    return false;
+                }
+                line = line.Trim().ToLowerInvariant();
+                if (_echoInput) _out.WriteLine(line);
+                if (line == "q") return false;
+
+                if (int.TryParse(line, out int number) && number >= 1 && number <= offer.Count) {
+                    var upgrade = TraitUpgradeGranter.Grant(player, offer[number - 1], random);
+                    _out.WriteLine($"Gained {upgrade.DisplayName} (level {upgrade.Level}): {upgrade.GetEffectText(player)}");
+                    return true;
+                }
+                _out.WriteLine("Enter an upgrade number or 'q' to quit.");
+            }
         }
+
+        // TODO: Flat random over every upgrade that isn't maxed. Trait-level weighting and rarity break points
+        // are still undecided in docs/design/traits.md; replace this once they are.
+        private static List<TraitUpgradeDefinition> PickOffer(Player player, Random random) {
+            var candidates = SampleTraitData.Upgrades
+                .Where(definition => {
+                    var owned = Owned(player, definition);
+                    return owned == null || !owned.IsMaxLevel;
+                })
+                .ToList();
+
+            var offer = new List<TraitUpgradeDefinition>();
+            while (offer.Count < OfferSize && candidates.Count > 0) {
+                int index = random.Next(candidates.Count);
+                offer.Add(candidates[index]);
+                candidates.RemoveAt(index);
+            }
+            return offer;
+        }
+
+        /// <summary>Shows the effect at the level the upgrade would reach if picked.</summary>
+        private static string Describe(Player player, TraitUpgradeDefinition definition) {
+            var owned = Owned(player, definition);
+            var preview = TraitUpgradeInstance.Create(definition);
+            if (owned != null) preview.LevelUp(owned.Level);
+
+            string traits = string.Join("/", definition.Traits.Select(trait => trait.DisplayName));
+            string maxLevel = definition.HasMaxLevel ? $"/{definition.MaxLevel}" : "";
+            return $"{definition.DisplayName,-18} ({definition.Rarity} {traits}, level {preview.Level}{maxLevel})  " +
+                preview.GetEffectText(player);
+        }
+
+        private static TraitUpgradeInstance Owned(Player player, TraitUpgradeDefinition definition) =>
+            player.TraitUpgrades.Find(owned => owned.Definition == definition);
     }
 }

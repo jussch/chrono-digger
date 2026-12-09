@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using ChronoDigger.Utils;
 
 namespace ChronoDigger.Combat {
@@ -26,6 +27,12 @@ namespace ChronoDigger.Combat {
             foreach (var effect in Definition.Effects) {
                 effect.OnGained(context, random);
             }
+        }
+
+        /// <summary>Each effect's text at the current level, joined with ", ".</summary>
+        public string GetEffectText(Player player) {
+            var context = CreateContext(player, player.CreateStatTable());
+            return string.Join(", ", Definition.Effects.Select(effect => effect.GetEffectText(context)));
         }
 
         private UpgradeContext CreateContext(Player player, StatTable<ActorStat> stats) =>

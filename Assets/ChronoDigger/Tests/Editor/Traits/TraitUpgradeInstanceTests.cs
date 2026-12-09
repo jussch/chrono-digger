@@ -74,5 +74,13 @@ namespace ChronoDigger.Tests {
 
             Assert.AreEqual((Amount)15, stats.GetValue(_health));
         }
+
+        [Test]
+        public void GetEffectText_TwoEffects_JoinsEachEffectText() {
+            var effects = new UpgradeEffect[] { new TraitTestHelpers.CountingEffect(), new TraitTestHelpers.CountingEffect() };
+            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(effects: effects));
+
+            Assert.AreEqual("Counts, Counts", upgrade.GetEffectText(TraitTestHelpers.CreatePlayer()));
+        }
     }
 }
