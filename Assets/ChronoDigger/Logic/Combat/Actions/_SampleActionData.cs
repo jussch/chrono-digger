@@ -19,19 +19,28 @@ namespace ChronoDigger.Combat {
         public static readonly StatusEffectDefinition VulnerableState = new StatusEffectDefinition() {
             DisplayName = "Vulnerable",
             BaseTime = 0,
-            UsesStacksAsTime = true,
             StacksMultiplyModifiers = false,
             StatModifiers = new List<StatModifier<ActorStat>> {
                 StatModifier<ActorStat>.Create(Stat.IncomingDamage, AmountModifier.Diminishing(0.5))
             },
-        };
+        }.SetToStacksAsTime();
         public static readonly StatusEffectDefinition WeakState = new StatusEffectDefinition() {
             DisplayName = "Weak",
             BaseTime = 0,
-            UsesStacksAsTime = true,
             StacksMultiplyModifiers = false,
             StatModifiers = new List<StatModifier<ActorStat>> {
                 StatModifier<ActorStat>.Create(Stat.OutgoingDamage, AmountModifier.Stacking(-0.3))
+            },
+        }.SetToStacksAsTime();
+
+        public static readonly StatusEffectDefinition BurningState = new StatusEffectDefinition() {
+            DisplayName = "Burning",
+            BaseTime = 9,
+            CycleTime = 3,
+            CycleEffectParameters = new ParameterProfile()
+                .Add(DamageParam, 0).Add(DamageParam, (Stat.Stacks, 1)),
+            CycleEffects = new List<ActionEffect>() {
+                new DamageEffect() { Value = DamageParam, Descriptor = DamageDescriptor.Create(SampleStatData.Fire, DamageFlags.IgnoreAmplification) },
             },
         };
 
@@ -49,19 +58,18 @@ namespace ChronoDigger.Combat {
         public static readonly StatusEffectDefinition SlowedState = new StatusEffectDefinition() {
             DisplayName = "Slowed",
             BaseTime = 0,
-            UsesStacksAsTime = true,
             StatModifiers = new List<StatModifier<ActorStat>> {
                 StatModifier<ActorStat>.Create(Stat.ActionSpeed, AmountModifier.Stacking(-0.5))
             },
-        };
+        }.SetToStacksAsTime();
 
         public static readonly StatusEffectDefinition[] Ailments = {
             DazedState, FrozenState, StunnedState, SeveredState, BlindedState, SilencedState, DisarmedState, SlowedState,
         };
 
         private static StatusEffectDefinition Ailment(string name, StatusFlags flags) => new StatusEffectDefinition {
-            DisplayName = name, BaseTime = 0, UsesStacksAsTime = true, Flags = flags,
-        };
+            DisplayName = name, BaseTime = 0, Flags = flags,
+        }.SetToStacksAsTime();
 
         /**
          * Actions
@@ -123,11 +131,15 @@ namespace ChronoDigger.Combat {
 
         public static readonly ActionDefinition CastFireball = new ActionDefinition {
             DisplayName = "Cast Fireball", Category = ActionCategory.Spell, Windup = 3, Cooldown = 0,
-            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 12, 3)
-                .Add(DamageParam, (Stat.Wizardry, 1)),
+            ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 8, 3)
+                .Add(DamageParam, (Stat.Wizardry, 1))
+                .Add(EffectParam, 3).Add(EffectParam, (Stat.ItemLevel, 1)),
             Targeting = new SingleActorTargeting { Range = 3 },
             Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 3 } },
-            Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Fire } },
+            Effects = {
+                new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Fire },
+                new ApplyStatusEffect() { StatusEffectDefinition = BurningState, Stacks = EffectParam },
+            },
         };
         
         public static readonly ActionDefinition CastMagicMissile = new ActionDefinition {

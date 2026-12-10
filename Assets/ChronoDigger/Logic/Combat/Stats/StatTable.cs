@@ -15,7 +15,13 @@ namespace ChronoDigger.Combat {
             if (profile == null) throw new ArgumentNullException(nameof(profile));
 
             foreach (var entry in profile.Entries ?? new List<StatEntry<TStat>>()) {
-                AddEntry(entry.Stat, entry.BaseValue, profile);
+                AddEntry(entry.Stat, entry.BaseValue);
+            }
+        }
+
+        public StatTable(params (TStat stat, double baseValue)[] entries) {
+            foreach (var entry in entries) {
+                AddEntry(entry.stat, entry.baseValue);
             }
         }
 

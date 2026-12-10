@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.Linq;
 using Marple.Core;
 
@@ -23,5 +24,7 @@ namespace ChronoDigger.Combat {
         public static implicit operator DamageDescriptor(DamageType type) => new DamageDescriptor() { Types = { type } };
         public static implicit operator DamageDescriptor(DamageType[] types) => new DamageDescriptor() { Types = types.ToList() };
         public static implicit operator DamageDescriptor(List<DamageType> types) => new DamageDescriptor() { Types = new List<DamageType>(types) };
+        
+        public static DamageDescriptor Create(DamageType type, DamageFlags flags) => new DamageDescriptor() { Types = { type }, Flags = flags };
     }
 }

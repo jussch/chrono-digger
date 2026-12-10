@@ -155,7 +155,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void Increment_SlowingStatusEffect_WindupTakesLonger() {
             var slowed = TestStats.StatusEffect((Stat.ActionSpeed, AmountModifier.Stacking(-0.5)));
-            slowed.UsesStacksAsTime = true;
+            slowed.SetToStacksAsTime();
             _player.AddStatusEffect(new StatusEffect(slowed, 10));
             var intent = Declare(_player, windup: 2);
 

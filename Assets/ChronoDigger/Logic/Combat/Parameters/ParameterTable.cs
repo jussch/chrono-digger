@@ -14,10 +14,10 @@ namespace ChronoDigger.Combat {
             if (profile == null) throw new ArgumentNullException(nameof(profile));
 
             foreach (var entry in profile.Parameters ?? new List<ParameterProfile.Entry>()) {
-                AddEntry(entry.Parameter, entry.BaseValue, profile);
+                AddEntry(entry.Parameter, entry.BaseValue);
                 ModifiableAmount amount = Get(entry.Parameter);
-                AddStatModifiers(amount, entry.ItemStatModifiers, itemStats);
-                AddStatModifiers(amount, entry.ActorStatModifiers, actorStats);
+                if (itemStats != null) AddStatModifiers(amount, entry.ItemStatModifiers, itemStats);
+                if (actorStats != null) AddStatModifiers(amount, entry.ActorStatModifiers, actorStats);
             }
         }
 

@@ -26,7 +26,7 @@ namespace ChronoDigger.Tests {
         private static StatusEffectDefinition StacksAsTimeEffect(ActorStat stat, AmountModifier modifier) {
             var definition = TestStats.StatusEffect((stat, modifier));
             definition.BaseTime = 0;
-            definition.UsesStacksAsTime = true;
+            definition.CycleStacksLost = 1;
             definition.StacksMultiplyModifiers = false;
             return definition;
         }

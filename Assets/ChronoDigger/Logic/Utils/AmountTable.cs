@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ChronoDigger.Combat;
 using Marple.Core;
 
 namespace ChronoDigger.Utils {
@@ -8,7 +9,7 @@ namespace ChronoDigger.Utils {
     /// Runtime amounts keyed by definition. A definition with no entry reads as its default;
     /// <see cref="Get"/> creates the entry.
     /// </summary>
-    public abstract class AmountTable<TDefinition> : IPassiveObservable where TDefinition : class {
+    public abstract class AmountTable<TDefinition> : IPassiveObservable where TDefinition : class  {
         private Dictionary<TDefinition, ModifiableAmount> _amounts = new Dictionary<TDefinition, ModifiableAmount>();
 
         protected IEnumerable<TDefinition> Definitions => _amounts.Keys;
@@ -65,14 +66,14 @@ namespace ChronoDigger.Utils {
 
         protected bool Contains(TDefinition definition) => _amounts.ContainsKey(definition);
 
-        /// <summary>For seeding from a profile.</summary>
+        /// <summary>For seeding.</summary>
         /// <exception cref="ArgumentException">The definition is null or already has an entry.</exception>
-        protected void AddEntry(TDefinition definition, double baseValue, object profile) {
+        protected void AddEntry(TDefinition definition, double baseValue) {
             if (definition == null) {
-                throw new ArgumentException($"Profile '{profile}' has an entry with no definition.", nameof(profile));
+                throw new ArgumentException($"AmountTable '{this}' has an entry with no definition.", nameof(definition));
             }
             if (_amounts.ContainsKey(definition)) {
-                throw new ArgumentException($"Profile '{profile}' lists '{definition}' more than once.", nameof(profile));
+                throw new ArgumentException($"AmountTable '{this}' lists '{definition}' more than once.", nameof(definition));
             }
             _amounts.Add(definition, new ModifiableAmount(baseValue));
         }
