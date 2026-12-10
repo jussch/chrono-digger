@@ -19,7 +19,8 @@ namespace ChronoDigger.Cli {
 
         private static readonly string Usage =
             "Usage: ChronoDigger.Cli [--encounter <name> | --encounter-select] [--seed <n>] [--max-ticks <n>]\n" +
-            "                        [--action-delay <ms>] [--tick-delay <ms>]\n" +
+            "                        [--action-delay <ms>] [--tick-delay <ms>] [--default-build]\n" +
+            "A run starts by choosing your build of spells and equipment; --default-build skips this with a fixed build.\n" +
             "Combats chain, carrying the player's state over, until one is lost or you quit.\n" +
             "--encounter sets the first combat and --encounter-select picks it from a menu; otherwise it's random.\n" +
             "Later combats are random. Reusing a seed replays the same run.\n" +
@@ -29,6 +30,7 @@ namespace ChronoDigger.Cli {
         public static int Main(string[] args) {
             string encounterName = null;
             bool selectEncounter = false;
+            bool defaultBuild = false;
             int? seed = null;
             int maxTicks = DefaultMaxTicks;
             int? actionDelay = null;
@@ -41,6 +43,8 @@ namespace ChronoDigger.Cli {
                         encounterName = value; i++; break;
                     case "--encounter-select":
                         selectEncounter = true; break;
+                    case "--default-build":
+                        defaultBuild = true; break;
                     case "--seed" when int.TryParse(value, out int parsedSeed):
                         seed = parsedSeed; i++; break;
                     case "--max-ticks" when int.TryParse(value, out int parsedTicks) && parsedTicks > 0:
@@ -64,21 +68,27 @@ namespace ChronoDigger.Cli {
                 return 1;
             }
 
-            bool echoInput = Console.IsInputRedirected;
-            if (selectEncounter) {
-                encounterName = ChooseEncounter(echoInput);
-                if (encounterName == null) return 0;
-            }
             if (encounterName != null && !Encounters.ContainsKey(encounterName)) {
                 Console.Error.WriteLine($"Unknown encounter '{encounterName}'. Choose from: {string.Join(", ", Encounters.Keys)}");
                 return 1;
+            }
+
+            bool echoInput = Console.IsInputRedirected;
+            var player = defaultBuild
+                ? SamplePlayerData.CreatePlayer()
+                : new BuildScreen(Console.In, Console.Out, echoInput).Choose(SamplePlayerData.CreateBuildRules());
+            if (player == null) return 0;
+
+            if (selectEncounter) {
+                encounterName = ChooseEncounter(echoInput);
+                if (encounterName == null) return 0;
             }
 
             int actualSeed = seed ?? new Random().Next();
             Console.WriteLine($"Run seed: {actualSeed}");
             int actionDelayMs = actionDelay ?? (echoInput ? 0 : DefaultActionDelayMs);
             int tickDelayMs = tickDelay ?? (echoInput ? 0 : DefaultTickDelayMs);
-            new CombatRun(Encounters, actualSeed, Console.In, Console.Out, echoInput, maxTicks,
+            new CombatRun(Encounters, player, actualSeed, Console.In, Console.Out, echoInput, maxTicks,
                 actionDelayMs, tickDelayMs).Run(encounterName);
             return 0;
         }

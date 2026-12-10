@@ -7,7 +7,7 @@ namespace ChronoDigger.Combat {
     // Later will add simplicty functions for Unity Inspector to easy this.
     [Serializable]
     public class ActionProvider {
-        public List<ActionDefinition> Definitions;
+        public List<ActionDefinition> Definitions = new List<ActionDefinition>();
 
         public static implicit operator ActionProvider(List<ActionDefinition> actions) => From(actions);
         public static implicit operator ActionProvider(ActionDefinition[] actions) => From(actions);

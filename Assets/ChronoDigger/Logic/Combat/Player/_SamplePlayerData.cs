@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ChronoDigger.Combat {
     /// <summary>Stand-in for player gear assets. The only place that constructs spell and equipment definitions.</summary>
@@ -42,21 +43,29 @@ namespace ChronoDigger.Combat {
         public static readonly SpellDefinition Empower = CreateSpellDefinition(SampleActionData.CastEmpower,
             (SampleTraitData.Sorcery, 2), SampleTraitData.Fighting);
 
-        /// <summary>A fresh player with a sword and fireball, starting from full stats.</summary>
-        public static Player CreatePlayer() => new Player {
+        /// <summary>Stand-in for the system that will generate build rules. Tune build rules here.</summary>
+        public static PlayerBuildRules CreateBuildRules() => new PlayerBuildRules {
+            PickCount = 4,
+            AllowDuplicates = false,
+            SpellPool = new List<SpellDefinition> { Fireball, IceBlast, ThunderClap, Empower },
+            EquipmentPool = new List<EquipmentDefinition> { Sword, Dagger, Shield, Staff },
+        };
+
+        /// <summary>A fresh player with a fixed default build, starting from full stats.</summary>
+        public static Player CreatePlayer() =>
+            CreatePlayer(new[] { Fireball, IceBlast }, new[] { Sword, Shield });
+
+        /// <summary>A fresh player with the build's picks, starting from full stats.</summary>
+        public static Player CreatePlayer(PlayerBuild build) => CreatePlayer(build.Spells, build.Equipment);
+
+        private static Player CreatePlayer(IEnumerable<SpellDefinition> spells, IEnumerable<EquipmentDefinition> equipment) => new Player {
             DisplayName = "Player",
             StartingStats = new StatProfile<ActorStat>()
                 .Add(Stat.MaxHealth, 80)
                 .Add(Stat.MaxMana, 20)
                 .Add(Stat.ManaRegen, 2),
-            Spells = new List<SpellInstance> { 
-                SpellInstance.Create(Fireball),
-                SpellInstance.Create(IceBlast),
-            },
-            Equipment = new List<EquipmentInstance> {
-                EquipmentInstance.Create(Sword),
-                EquipmentInstance.Create(Shield),
-            },
+            Spells = spells.Select(SpellInstance.Create).ToList(),
+            Equipment = equipment.Select(EquipmentInstance.Create).ToList(),
         };
 
         public static SpellDefinition CreateSpellDefinition(ActionDefinition action, params TraitEntry[] traits) {

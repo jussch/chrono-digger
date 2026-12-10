@@ -1,0 +1,7 @@
+{
+  "env": {
+    "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+    "MSBUILDDISABLENODEREUSE": "1",
+    "UseSharedCompilation": "false"
+  }
+}

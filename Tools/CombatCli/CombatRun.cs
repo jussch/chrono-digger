@@ -9,7 +9,7 @@ namespace ChronoDigger.Cli {
     public class CombatRun {
         private readonly IReadOnlyDictionary<string, Func<int?, Player, int, CombatEngineParameters>> _encounters;
         private readonly Random _random;
-        private readonly Player _player = SamplePlayerData.CreatePlayer();
+        private readonly Player _player;
         private readonly RewardScreen _rewardScreen;
         private readonly TextReader _in;
         private readonly TextWriter _out;
@@ -19,9 +19,10 @@ namespace ChronoDigger.Cli {
         private readonly int _tickDelayMs;
 
         /// <param name="seed">Seeds encounter picks and each combat's seed, so the whole run can be replayed.</param>
-        public CombatRun(IReadOnlyDictionary<string, Func<int?, Player, int, CombatEngineParameters>> encounters, int seed,
+        public CombatRun(IReadOnlyDictionary<string, Func<int?, Player, int, CombatEngineParameters>> encounters, Player player, int seed,
                 TextReader input, TextWriter output, bool echoInput, int maxTicks, int actionDelayMs, int tickDelayMs) {
             _encounters = encounters;
+            _player = player;
             _random = new Random(seed);
             _rewardScreen = new RewardScreen(input, output, echoInput);
             _in = input;
