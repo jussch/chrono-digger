@@ -88,6 +88,7 @@ namespace ChronoDigger.Combat {
 
         private void ProcessCycle() {
             if (Definition.CycleEffects.Count > 0) {
+                Target?.Log(new StatusEffectCycledLog(Target, this));
                 var context = GetEffectContext();
                 foreach (var cycleEffect in Definition.CycleEffects) {
                     cycleEffect.Apply(context);
@@ -102,6 +103,7 @@ namespace ChronoDigger.Combat {
         private EffectContext GetEffectContext() => EffectContext.Create(
             Source,
             Target,
+            Definition,
             Definition.CycleEffectParameters.Tabulate(null, GetStatTable()));
     }
 }

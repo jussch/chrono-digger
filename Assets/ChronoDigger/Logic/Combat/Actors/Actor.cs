@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Marple.Core;
 
 namespace ChronoDigger.Combat {
@@ -12,6 +13,9 @@ namespace ChronoDigger.Combat {
         public Intent CurrentIntent { get; internal set; }
         public ActorController Controller { get; private set; }
         public ActorAlignments Alignment { get; set; }
+
+        /// <summary>Raised for damage taken, regen gained, and status effects cycling or expiring.</summary>
+        public event Action<CombatLog> Logged;
 
         private ActorState _state;
 
@@ -193,13 +197,17 @@ namespace ChronoDigger.Combat {
 
         // Takes final processed damage
         private void ApplyDamage(int damage, DamageInfo damageInfo) {
+            bool wasAlive = IsAlive;
+            int blocked = 0;
             if (!damageInfo.HasFlags(DamageFlags.IgnoreBlock)) {
-                int absorbed = Math.Min(Block, damage);
-                LoseBlock(absorbed);
-                damage -= absorbed;
+                blocked = Math.Min(Block, damage);
+                LoseBlock(blocked);
+                damage -= blocked;
             }
 
+            int health = Health;
             LoseHealth(damage);
+            Log(new DamageLog(this, damageInfo, blocked, health - Health, wasAlive && IsDead));
         }
 
         public void Stagger(int value) {
@@ -212,15 +220,23 @@ namespace ChronoDigger.Combat {
         public void IncrementRegen(int time) {
             _state.HealthRegenCycle -= time;
             if (_state.HealthRegenCycle <= 0) {
+                int health = Health;
                 GainHealth(Stats.GetValue(Stat.HealthRegen).ToInt());
+                LogRegen(ActorStateValues.Health, Health - health);
                 _state.HealthRegenCycle += Stats.GetValue(Stat.HealthRegenTime).ToInt();
             }
 
             _state.ManaRegenCycle -= time;
             if (_state.ManaRegenCycle <= 0) {
+                int mana = Mana;
                 GainMana(Stats.GetValue(Stat.ManaRegen).ToInt());
+                LogRegen(ActorStateValues.Mana, Mana - mana);
                 _state.ManaRegenCycle += Stats.GetValue(Stat.ManaRegenTime).ToInt();
             }
+        }
+
+        private void LogRegen(ActorStateValues stateValue, int amount) {
+            if (amount > 0) Log(new RegenLog(this, stateValue, amount));
         }
 
         /**
@@ -256,11 +272,13 @@ namespace ChronoDigger.Combat {
         }
 
         private void RemoveExpiredStatusEffects() {
-            for (int i = _state.StatusEffects.Count - 1; i >= 0; i--) {
-                var statusEffect = _state.StatusEffects[i];
-                if (statusEffect.IsExpired) RemoveStatusEffect(statusEffect);
+            foreach (var statusEffect in _state.StatusEffects.Where(effect => effect.IsExpired).ToList()) {
+                RemoveStatusEffect(statusEffect);
+                Log(new StatusEffectExpiredLog(this, statusEffect));
             }
         }
+
+        internal void Log(CombatLog log) => Logged?.Invoke(log);
 
         /**
          * Statics

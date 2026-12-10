@@ -5,13 +5,15 @@ namespace ChronoDigger.Combat {
     public class CombatEngine {
         public CombatState State { get; }
 
-        /// <summary>Raised with the new tick number, after it starts and before any actor increments.</summary>
+        /// <summary>Raised with the new tick number, after it starts and before durations count down or any actor increments.</summary>
         public event Action<int> TickStarted;
         /// <summary>Raised with the tick number once every actor has incremented and fired for it.</summary>
         public event Action<int> TickEnded;
         public event Action<Intent> IntentFiring;
         public event Action<Intent> IntentFired;
         public event Action<Actor> ActorProcessed;
+        /// <summary>Relays every log reported by an actor in the combat.</summary>
+        public event Action<CombatLog> Logged;
 
         private int _currentActor = int.MaxValue;
         private bool _inTick = false;
@@ -22,6 +24,9 @@ namespace ChronoDigger.Combat {
 
         public CombatEngine(CombatState state) {
             State = state;
+            foreach (var actor in State.Actors) {
+                actor.Logged += log => Logged?.Invoke(log);
+            }
         }
 
         /// <exception cref="InvalidOperationException">An enemy declared an action with no windup.</exception>
@@ -79,11 +84,11 @@ namespace ChronoDigger.Combat {
                     return;
                 }
 
-                ProcessStartStep();
                 State.Increment(1);
                 _currentActor = 0;
                 _inTick = true;
                 TickStarted?.Invoke(State.CurrentTick);
+                ProcessStartStep();
                 return;
             }
 

@@ -11,8 +11,9 @@ namespace ChronoDigger.Combat {
         public List<DamageType> Types = new List<DamageType>();
         public DamageFlags Flags;
 
-        public DamageInfo DefineInfo(Actor source) => new DamageInfo() {
+        public DamageInfo DefineInfo(Actor source, IDescribable effectSource) => new DamageInfo() {
             Source = source,
+            EffectSource = effectSource,
             Types = new List<DamageType>(Types),
             Flags = Flags,
         };

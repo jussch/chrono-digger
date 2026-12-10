@@ -68,6 +68,12 @@ The mechanical premise is that:
     - Each tick an intent gains ActionSpeed% of a tick of progress, and each whole tick of progress removes 1 from its remaining windup. At 50%, a windup of 2 takes 4 ticks; at 200% it takes 1.
     - Progress belongs to the intent: leftover partial progress is lost when it fires, so each use of an action takes the same time.
     - At 0% or below an intent makes no progress. ActionSpeed doesn't affect 0-windup actions, cooldowns or status durations.
+- Combat logs: actors report what happens to them as typed logs, so displays (the CLI now, Unity later) can show it without diffing state. The engine relays every actor's logs from one place.
+    - Damage: reported after resistances and block, with the amount block absorbed, the health lost, whether it killed, and the damage info. The damage info names the actor who dealt it and the effect source (the action or status effect that dealt it).
+    - Regen: health or mana gained from a regen cycle, after the max cap. Nothing is reported when nothing is gained.
+    - Status effect cycled: a cycle fired that has cycle effects, reported before those effects resolve. A status with no cycle effects (e.g. stacks used as time) doesn't report its cycles.
+    - Status effect expired: reported when the status is removed at the end of the tick it ran out.
+    - Logs from the start of a tick (cycles and their damage) come after the tick has started, so they belong to the new tick.
 
 ## Visual
 

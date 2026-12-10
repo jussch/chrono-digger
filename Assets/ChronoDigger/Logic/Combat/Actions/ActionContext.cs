@@ -17,7 +17,7 @@ namespace ChronoDigger.Combat {
         }
 
         public EffectContext GenerateEffectContext(Actor target) {
-            return EffectContext.Create(User, target, Parameters);
+            return EffectContext.Create(User, target, Slot.Definition, Parameters);
         }
     }
 }

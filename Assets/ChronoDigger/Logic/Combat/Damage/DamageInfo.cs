@@ -16,6 +16,8 @@ namespace ChronoDigger.Combat {
     /// </summary>
     public struct DamageInfo {
         public Actor Source;
+        /// <summary>What dealt the damage, e.g. an action or status effect definition. Null when unknown.</summary>
+        public IDescribable EffectSource;
         public List<DamageType> Types;
         public DamageFlags Flags;
 

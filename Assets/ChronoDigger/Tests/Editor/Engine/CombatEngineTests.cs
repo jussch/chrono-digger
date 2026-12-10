@@ -47,6 +47,36 @@ namespace ChronoDigger.Tests {
         private static void Kill(Actor actor) => actor.LoseHealth(actor.Health);
 
         [Test]
+        public void Logged_ActorReportsLog_EngineRelaysIt() {
+            var enemy = Enemy();
+            var engine = Engine(Player(), enemy);
+            var logs = new List<CombatLog>();
+            engine.Logged += logs.Add;
+
+            enemy.TakeDamage(3, new DamageInfo());
+
+            Assert.AreEqual(1, logs.Count);
+            Assert.AreSame(enemy, logs[0].Actor);
+        }
+
+        [Test]
+        public void IncrementOneStep_StatusCyclesAtTickStart_LogsAfterTickStarted() {
+            var player = Player();
+            var engine = Engine(player, Enemy());
+            var definition = TestStats.StatusEffect();
+            definition.Expiry = StatusExpiry.MaxCycles;
+            definition.BaseTime = 1;
+            definition.CycleEffects.Add(new HealEffect { Value = 1 });
+            player.AddStatusEffect(new StatusEffect(definition, 1, player));
+            var events = RecordEvents(engine);
+            engine.Logged += log => events.Add(log.GetType().Name);
+
+            engine.IncrementOneStep();
+
+            CollectionAssert.AreEqual(new[] { "tick 1", nameof(StatusEffectCycledLog) }, events);
+        }
+
+        [Test]
         public void PreUpdate_EnemyDeclaredZeroWindup_Throws() {
             var engine = Engine(Player(SelfAction(1)), Enemy(SelfAction(windup: 0)));
 

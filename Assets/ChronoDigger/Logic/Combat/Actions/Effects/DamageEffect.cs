@@ -10,7 +10,7 @@ namespace ChronoDigger.Combat {
 
         public override void Apply(EffectContext context) {
             Amount damage = Value.GetValue(context);
-            DamageInfo info = Descriptor.DefineInfo(context.Source);
+            DamageInfo info = Descriptor.DefineInfo(context.Source, context.EffectSource);
             damage = context.Source.ModifyOutgoingDamage(damage, info);
             int repeats = ClampRepeats(Repeats.GetValue(context));
             for (int i = 0; i < repeats; i++) {
@@ -19,7 +19,7 @@ namespace ChronoDigger.Combat {
         }
 
         public override string GetEffectText(EffectContext context) {
-            DamageInfo info = Descriptor.DefineInfo(context.Source);
+            DamageInfo info = Descriptor.DefineInfo(context.Source, context.EffectSource);
             Amount damage = context.Source.ModifyOutgoingDamage(Value.GetValue(context), info);
             if (context.HasTarget) damage = context.Target.ModifyIncomingDamage(damage, info);
             return FormatText(damage, context);

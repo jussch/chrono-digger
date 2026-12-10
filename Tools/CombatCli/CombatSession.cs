@@ -23,7 +23,7 @@ namespace ChronoDigger.Cli {
             _tickDelayMs = tickDelayMs;
             _prompt = new PlayerPrompt(engine.State, input, output, echoInput);
             _renderer = new StatusRenderer(output);
-            new CombatLog(engine, output, actionDelayMs);
+            new CombatPrinter(engine, output, actionDelayMs);
         }
 
         public CombatOutcome Run() {
