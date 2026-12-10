@@ -75,12 +75,10 @@ namespace ChronoDigger.Combat {
 
         private void ProcessCycles(int cycles) {
             if (Definition.CycleEffects == null || Definition.CycleEffects.Count == 0) return;
-            // TODO: Needs to define slot state or refactor slot state out of action context.
-            // Or even better, create an EffectContext.
-            ActionContext context = new ActionContext(Source, null, null);
+            EffectContext context = EffectContext.Create(Source, Target, new ParameterTable());
             for (int i = 0; i < cycles; i++) {
                 foreach (var cycleEffect in Definition.CycleEffects) {
-                    cycleEffect.Apply(context, Target);
+                    cycleEffect.Apply(context);
                 }
             }
         }

@@ -7,12 +7,11 @@ namespace ChronoDigger.Combat {
         public StatusEffectDefinition StatusEffectDefinition;
         public ParameterValue Stacks;
 
-        public override void Apply(ActionContext context, Actor target) {
-            StatusEffect status = new StatusEffect(StatusEffectDefinition, Stacks.GetValue(context).ToInt(), context.User);
-            target.AddStatusEffect(status);
+        public override void Apply(EffectContext context) {
+            StatusEffect status = new StatusEffect(StatusEffectDefinition, Stacks.GetValue(context).ToInt(), context.Source);
+            context.Target.AddStatusEffect(status);
         }
 
-        public override string GetEffectText(ActionContext context, Actor target) => GetEffectText(context); 
-        public override string GetEffectText(ActionContext context) => $"{Stacks.GetValue(context).ToInt()} {StatusEffectDefinition.DisplayName}";
+        public override string GetEffectText(EffectContext context) => $"{Stacks.GetValue(context).ToInt()} {StatusEffectDefinition.DisplayName}";
     }
 }

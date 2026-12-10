@@ -13,9 +13,7 @@ namespace ChronoDigger.Cli {
 
             var context = new ActionContext(intent.Owner, intent.Slot, state);
             var targets = intent.Targets.Resolve(state);
-            string effects = targets.Count == 1
-                ? EffectText.For(definition, context, targets[0])
-                : EffectText.For(definition, context);
+            string effects = EffectText.For(definition, context.GenerateEffectContext(targets.Count == 1 ? targets[0] : null));
             return $"{pips} -> {effects}";
         }
 

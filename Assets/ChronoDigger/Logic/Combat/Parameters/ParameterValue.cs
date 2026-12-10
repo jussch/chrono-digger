@@ -17,6 +17,7 @@ namespace ChronoDigger.Combat {
         }
 
         public Amount GetValue(ActionContext context) => GetValue(context.Parameters);
+        public Amount GetValue(EffectContext context) => GetValue(context.Parameters);
         public Amount GetValue(ParameterTable table) {
             return Mode switch {
                 ParameterMode.Parameter => table.GetValue(Parameter),

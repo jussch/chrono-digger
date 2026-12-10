@@ -15,5 +15,9 @@ namespace ChronoDigger.Combat {
         public void GenerateParameters() {
             Parameters = Slot.Definition.ParameterProfile.Tabulate(User.Stats, Slot.SlotState.BuildStatTable());
         }
+
+        public EffectContext GenerateEffectContext(Actor target) {
+            return EffectContext.Create(User, target, Parameters);
+        }
     }
 }

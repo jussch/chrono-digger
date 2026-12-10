@@ -31,15 +31,16 @@ namespace ChronoDigger.Tests {
             return definition;
         }
 
-        private ActionContext ContextFor(Actor user) => new ActionContext(user, user.Actions.First, _state);
+        private EffectContext ContextFor(Actor user, Actor target) =>
+            new ActionContext(user, user.Actions.First, _state).GenerateEffectContext(target);
 
         private void Apply(StatusEffectDefinition definition, int stacks, Actor from, Actor to) {
-            new ApplyStatusEffect { StatusEffectDefinition = definition, Stacks = stacks }.Apply(ContextFor(from), to);
+            new ApplyStatusEffect { StatusEffectDefinition = definition, Stacks = stacks }.Apply(ContextFor(from, to));
         }
 
         private int DamageDealt(Actor from, Actor to, int value) {
             int before = to.Health;
-            new DamageEffect { Value = value }.Apply(ContextFor(from), to);
+            new DamageEffect { Value = value }.Apply(ContextFor(from, to));
             return before - to.Health;
         }
 
@@ -120,7 +121,7 @@ namespace ChronoDigger.Tests {
         public void GetEffectText_TargetVulnerable_ShowsModifiedDamage() {
             Apply(_vulnerable, 3, _user, _target);
 
-            string text = new DamageEffect { Value = 10 }.GetEffectText(ContextFor(_user), _target);
+            string text = new DamageEffect { Value = 10 }.GetEffectText(ContextFor(_user, _target));
 
             Assert.AreEqual("15 Damage", text);
         }

@@ -24,7 +24,7 @@ namespace ChronoDigger.Combat {
         }
 
         public string GetEffectDescription(ActionContext context) {
-            return string.Join("; ", Definition.Effects.Select(eff => eff.GetEffectText(context)));
+            return string.Join("; ", Definition.Effects.Select(eff => eff.GetEffectText(EffectContext.Create(context.User, context.Parameters))));
         }
 
         /// <summary>Clamps at 0.</summary>

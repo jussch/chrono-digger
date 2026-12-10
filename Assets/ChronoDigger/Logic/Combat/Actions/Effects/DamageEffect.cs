@@ -8,28 +8,24 @@ namespace ChronoDigger.Combat {
         public ParameterValue Repeats = ParameterValue.Raw(1);
         public DamageDescriptor Descriptor = new DamageDescriptor();
 
-        public override void Apply(ActionContext context, Actor target) {
+        public override void Apply(EffectContext context) {
             Amount damage = Value.GetValue(context);
-            DamageInfo info = Descriptor.DefineInfo(context.User);
-            damage = context.User.ModifyOutgoingDamage(damage, info);
+            DamageInfo info = Descriptor.DefineInfo(context.Source);
+            damage = context.Source.ModifyOutgoingDamage(damage, info);
             int repeats = ClampRepeats(Repeats.GetValue(context));
             for (int i = 0; i < repeats; i++) {
-                target.TakeDamage(damage, info);
+                context.Target.TakeDamage(damage, info);
             }
         }
 
-        public override string GetEffectText(ActionContext context, Actor target) {
-            DamageInfo info = Descriptor.DefineInfo(context.User);
-            Amount damage = context.User.ModifyOutgoingDamage(Value.GetValue(context), info);
-            return FormatText(target.ModifyIncomingDamage(damage, info), context);
+        public override string GetEffectText(EffectContext context) {
+            DamageInfo info = Descriptor.DefineInfo(context.Source);
+            Amount damage = context.Source.ModifyOutgoingDamage(Value.GetValue(context), info);
+            if (context.HasTarget) damage = context.Target.ModifyIncomingDamage(damage, info);
+            return FormatText(damage, context);
         }
 
-        public override string GetEffectText(ActionContext context) {
-            DamageInfo info = Descriptor.DefineInfo(context.User);
-            return FormatText(context.User.ModifyOutgoingDamage(Value.GetValue(context), info), context);
-        }
-
-        private string FormatText(Amount damage, ActionContext context) {
+        private string FormatText(Amount damage, EffectContext context) {
             int repeats = ClampRepeats(Repeats.GetValue(context));
             return repeats <= 1 ? $"{damage.ToInt()} Damage" : $"{damage.ToInt()}x{repeats} {GetDamageString()}";
         }

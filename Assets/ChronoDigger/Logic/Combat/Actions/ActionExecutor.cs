@@ -52,7 +52,7 @@ namespace ChronoDigger.Combat {
             var targets = intent.Targets.Resolve(state);
             foreach (var effect in intent.Slot.Definition.Effects) {
                 foreach (var target in targets) {
-                    effect.Apply(context, target);
+                    effect.Apply(context.GenerateEffectContext(target));
                 }
             }
 

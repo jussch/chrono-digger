@@ -6,11 +6,10 @@ namespace ChronoDigger.Combat {
     public class HealEffect : ActionEffect {
         public ParameterValue Value;
 
-        public override void Apply(ActionContext context, Actor target) {
-            target.GainHealth(Value.GetValue(context).ToInt());
+        public override void Apply(EffectContext context) {
+            context.Target.GainHealth(Value.GetValue(context).ToInt());
         }
 
-        public override string GetEffectText(ActionContext context, Actor target) => GetEffectText(context);
-        public override string GetEffectText(ActionContext context) => $"Heal {Value.GetValue(context).ToInt()}";
+        public override string GetEffectText(EffectContext context) => $"Heal {Value.GetValue(context).ToInt()}";
     }
 }
