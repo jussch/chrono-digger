@@ -6,6 +6,7 @@ namespace ChronoDigger.Combat {
     public static class SampleTraitData {
         public static readonly TraitDefinition Frost = Trait("Frost");
         public static readonly TraitDefinition Flaming = Trait("Flaming");
+        public static readonly TraitDefinition Thunder = Trait("Thunder");
         public static readonly TraitDefinition Sorcery = Trait("Sorcery");
         public static readonly TraitDefinition Fighting = Trait("Fighting");
         public static readonly TraitDefinition Defensive = Trait("Defensive");
@@ -17,9 +18,9 @@ namespace ChronoDigger.Combat {
             DisplayName = "Brawn",
             Traits = new List<TraitDefinition> { Hearty },
             Rarity = TraitRarity.Common,
-            ParameterProfile = ParameterProfile.LevelBonusProfile(BonusParam, 0, 5),
+            ParameterProfile = ParameterProfile.LevelBonusProfile(BonusParam, 0, 1),
             Effects = new List<UpgradeEffect> {
-                new StatUpgradeEffect { Stat = Stat.MaxHealth, Modifier = AmountModifier.Raw(1), Count = BonusParam },
+                new StatUpgradeEffect { Stat = Stat.Warrior, Modifier = AmountModifier.Raw(1), Count = BonusParam },
             },
         };
 
@@ -27,9 +28,9 @@ namespace ChronoDigger.Combat {
             DisplayName = "IronSkin",
             Traits = new List<TraitDefinition> { Defensive },
             Rarity = TraitRarity.Common,
-            ParameterProfile = ParameterProfile.LevelBonusProfile(BonusParam, 0, 5),
+            ParameterProfile = ParameterProfile.LevelBonusProfile(BonusParam, 0, 2),
             Effects = new List<UpgradeEffect> {
-                new StatUpgradeEffect { Stat = Stat.MaxHealth, Modifier = AmountModifier.Raw(1), Count = BonusParam },
+                new StatUpgradeEffect { Stat = Stat.PhysicalResistance, Modifier = AmountModifier.Raw(1), Count = BonusParam },
             },
         };
 
@@ -48,8 +49,10 @@ namespace ChronoDigger.Combat {
             DisplayName = "Frostfire",
             Traits = new List<TraitDefinition> { Frost, Flaming },
             Rarity = TraitRarity.Rare,
+            ParameterProfile = ParameterProfile.LevelBonusProfile(BonusParam, 0, 25),
             Effects = new List<UpgradeEffect> {
-                new StatUpgradeEffect { Stat = Stat.OutgoingDamage, Modifier = AmountModifier.Raw(10) },
+                new StatUpgradeEffect { Stat = Stat.FireAmplification, Modifier = AmountModifier.Raw(1), Count = BonusParam },
+                new StatUpgradeEffect { Stat = Stat.ColdAmplification, Modifier = AmountModifier.Raw(1), Count = BonusParam },
             },
         };
 

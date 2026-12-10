@@ -45,6 +45,15 @@ namespace ChronoDigger.Combat {
             },
         };
 
+        public static readonly StatusEffectDefinition EmpoweredState = new StatusEffectDefinition() {
+            DisplayName = "Empowered",
+            StacksMultiplyModifiers = false,
+            StatModifiers = new() {
+                (Stat.OutgoingDamage, 1.25),
+                (Stat.PhysicalAmplification, 1.6),
+            },
+        }.SetToStacksAsTime();
+
         /**
          * Ailments
          */
@@ -148,7 +157,7 @@ namespace ChronoDigger.Combat {
             ParameterProfile = ParameterProfile.LevelBonusProfile(DamageParam, 10, 2)
                 .Add(DamageParam, (Stat.Wizardry, 1)),
             Targeting = new SingleActorTargeting { Range = 3 },
-            Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 5 } },
+            Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 4 } },
             Effects = { new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Magical } },
         };
 
@@ -174,6 +183,15 @@ namespace ChronoDigger.Combat {
                 new DamageEffect { Value = DamageParam, Descriptor = SampleStatData.Lightning },
                 new ApplyStatusEffect { StatusEffectDefinition = DazedState, Stacks = 1 },
             },
+        };
+        
+        public static readonly ActionDefinition CastEmpower = new ActionDefinition {
+            DisplayName = "Cast Empower", Category = ActionCategory.Spell, Windup = 2, Cooldown = 20,
+            ParameterProfile = new ParameterProfile()
+                .Add(EffectParam, 10).Add(EffectParam, (Stat.ItemLevel, 2)).Add(EffectParam, (Stat.Wizardry, 1)),
+            Targeting = new SelfTargeting(),
+            Costs = { new ActorStateCost { StateValueType = ActorStateValues.Mana, Cost = 6 } },
+            Effects = { new ApplyStatusEffect() { StatusEffectDefinition = EmpoweredState, Stacks = EffectParam } },
         };
 
         public static readonly ActionDefinition DrinkHealingPotion = new ActionDefinition {
@@ -261,6 +279,7 @@ namespace ChronoDigger.Combat {
 
         /// <summary>What a sword grants: Swing and Parry.</summary>
         public static readonly ActionDefinition[] SwordActions = { SwingSword, Parry };
+        public static readonly ActionDefinition[] DaggerActions = { QuickStab, FlashParry };
         public static readonly ActionDefinition[] ShieldActions = { Guard, ShieldBash };
 
         public static readonly ActionDefinition[] GoblinActions = { GoblinStab, GoblinRansack };

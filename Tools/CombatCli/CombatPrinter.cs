@@ -71,17 +71,17 @@ namespace ChronoDigger.Cli {
             switch (log) {
                 case DamageLog damage:
                     if (_intentFiring) return;
-                    _out.WriteLine($"  {actor} takes {damage.Total}{DamageTypesText(damage.Info)} damage"
+                    _out.WriteLine($"++  {actor} takes {damage.Total}{DamageTypesText(damage.Info)} damage"
                         + $"{EffectSourceText(damage.Info)}  [{DamageChangesText(damage)}]");
                     break;
                 case RegenLog regen:
-                    _out.WriteLine($"  {actor} regenerates {regen.Amount} {StateValueText(regen.StateValue)}");
+                    _out.WriteLine($"++  {actor} regenerates {regen.Amount} {StateValueText(regen.StateValue)}");
                     break;
                 case StatusEffectCycledLog cycled:
-                    _out.WriteLine($"  {actor}'s {cycled.StatusEffect.Definition.DisplayName} cycles");
+                    _out.WriteLine($"++  {actor}'s {cycled.StatusEffect.Definition.DisplayName} cycles");
                     break;
                 case StatusEffectExpiredLog expired:
-                    _out.WriteLine($"  {actor}'s {expired.StatusEffect.Definition.DisplayName} wears off");
+                    _out.WriteLine($"++  {actor}'s {expired.StatusEffect.Definition.DisplayName} wears off");
                     break;
             }
         }
