@@ -27,14 +27,31 @@ namespace ChronoDigger.Cli {
             }
         }
 
-        /// <summary>Each effect as "stacks-initial", e.g. "3-W 2-V".</summary>
+        /// <summary>
+        /// Each effect as "stacks-initials", plus what's left of its duration:
+        /// ".ticks" for Time (e.g. "5-We.10"), ".cycles[pips]" for MaxCycles (e.g. "10-Bu.2[x--]").
+        /// </summary>
         private static string StatusText(Actor actor) {
             if (actor.StatusEffects.Count == 0) return "-";
             return string.Join(" ", actor.StatusEffects.Select(effect => {
                 string name = effect.Definition.DisplayName;
-                string initial = string.IsNullOrEmpty(name) ? "?" : name[0].ToString() + name[1].ToString();
-                return $"{effect.Stacks}-{initial}";
+                string initial = string.IsNullOrEmpty(name) ? "?" : name.Substring(0, Math.Min(2, name.Length));
+                return $"{effect.Stacks}-{initial}{DurationText(effect)}";
             }));
+        }
+
+        private static string DurationText(StatusEffect effect) {
+            switch (effect.Definition.Expiry) {
+                case StatusExpiry.Time: return $".{effect.TimeLeft}";
+                case StatusExpiry.MaxCycles: return $".{effect.CyclesLeft}{CyclePips(effect)}";
+                default: return "";
+            }
+        }
+
+        private static string CyclePips(StatusEffect effect) {
+            if (!effect.Definition.HasCycles) return "";
+            int cycleTime = effect.Definition.CycleTime;
+            return CliUtils.Pips(cycleTime, cycleTime - effect.CycleProgress);
         }
     }
 }

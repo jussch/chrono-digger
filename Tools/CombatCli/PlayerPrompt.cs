@@ -90,7 +90,7 @@ namespace ChronoDigger.Cli {
             var parameters = context.Parameters;
             var details = new List<string> {
                 $"{slot.GetEffectDescription(context)}",
-                $"{IntentText.Pips(definition.Windup.GetValue(parameters).ToInt())}",
+                $"{CliUtils.Pips(definition.Windup.GetValue(parameters).ToInt())}",
                 $"{definition.Cooldown.GetValue(parameters).ToInt()} CD",
             };
             foreach (var cost in definition.Costs) {
