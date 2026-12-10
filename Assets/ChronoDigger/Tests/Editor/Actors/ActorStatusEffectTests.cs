@@ -276,5 +276,17 @@ namespace ChronoDigger.Tests {
             Assert.AreEqual((Amount)25, first.Stats.GetValue(_armor));
             Assert.AreEqual((Amount)15, second.Stats.GetValue(_armor));
         }
+
+        [Test]
+        public void Tick_CycleRemovesStacks_ScaledModifierFollowsStacks() {
+            var actor = CreateActor(TestStats.Profile());
+            var definition = StackingArmorBuff(_armor, 5);
+            definition.SetToStacksAsTime();
+            actor.AddStatusEffect(new StatusEffect(definition, 3));
+
+            RunTicks(actor, 1);
+
+            Assert.AreEqual((Amount)20, actor.Stats.GetValue(_armor));
+        }
     }
 }

@@ -28,11 +28,23 @@ The mechanical premise is that:
     - Losses (damage, block absorbing a hit, action costs) spend temporary amounts first, soonest-expiring first, then base.
     - Each temporary amount expires after its time runs out, counting down 1 per tick like cooldowns.
     - Max Health and Max Mana cap the total, so temporary health or mana only fills what's missing. Healing can't push the total past max either.
-- Durations: temporary values and status effects (time-based, or stacks used as time) share one rule. A duration of N means active for the N ticks after the one it was applied in.
+- Durations: temporary values and status effects share one rule. A duration of N means active for the N ticks after the one it was applied in.
     - The remaining count goes down by 1 at the start of each tick, and anything at 0 is removed at the end of that tick. So it stays active for the whole tick in which it reaches 0.
     - Between ticks, the number shown is exactly how many more ticks it will be active. During a tick it reads one lower, so on its last tick it shows 0.
     - Applying mid-tick doesn't cost a tick: applying 5 during tick T means active for ticks T+1 through T+5 (as well as the rest of T).
     - Adding stacks or refreshing works the same way: the new count is how many ticks it lasts after the current one.
+- Status effects: a status has stacks, an expiry, and optionally a cycle. Applying a status the actor already has adds the new stacks to it and refreshes its duration.
+    - Stacks are the status's intensity. They can scale its stat modifiers and feed its cycle effects (e.g. Burning's damage per hit equals its stacks). A status can cap its stacks.
+    - A cycle fires every CycleTime ticks. Each cycle applies the status's cycle effects, then removes CycleStacksLost stacks (never below 0). A status with no cycle never fires one.
+    - Expiry decides what ends a status and what its base time counts:
+        - Time: ends after its base time in ticks.
+        - MaxCycles: ends after its base time in cycles, so it's guaranteed that many cycles.
+        - NoStacks: ends when its stacks reach 0.
+        - Never: doesn't end on its own.
+    - Refreshing resets the remaining ticks or cycles to the base time. It sets them, it doesn't add to them, and it doesn't reset the cycle timer, so reapplying never delays the next cycle.
+    - Example: Burning cycles every 3 ticks and expires after 3 cycles, dealing its stacks as damage each cycle. An enemy with Burning 5 and one cycle left that gains another 5 Burning takes 3 more hits of 10 damage, on the same cycle timing as before.
+    - Stacks used as time (Vulnerable, Weak, ailments) is a 1-tick cycle that loses 1 stack, with NoStacks expiry. It follows the duration rule above: the stack drops at the start of each tick, and the status is removed at the end of the tick it reaches 0.
+    - When stacks change, stat modifiers scaled by stacks change with them.
 - Status Ailments: Status Effects can apply a range of ailments that change actor behavior. Here is a working list of possible effects I'm shooting for.
     - Dazed: No intent progress.
     - Frozen: No intent progress, cooldown progress or regen progress.
@@ -51,7 +63,7 @@ The mechanical premise is that:
     - Status durations keep counting down under every ailment, so a Frozen actor still thaws.
     - A player who can declare nothing (e.g. Stunned) isn't prompted and waits, like any player with no usable action.
     - The ailments above map to: Dazed = HaltIntent; Frozen = HaltIntent + HaltCooldowns + HaltRegen; Stunned = BlockAll; Severed = HaltCooldowns; Blinded = BlockActorTargeted (no range limit for now); Silenced = BlockSpells; Disarmed = BlockEquipment.
-    - Ailments use stacks as their timer, like Vulnerable and Weak. Applying more adds stacks.
+    - Ailments use stacks as time, like Vulnerable and Weak. Applying more adds stacks.
 - Action speed: the ActionSpeed stat (100% by default) scales windup progress.
     - Each tick an intent gains ActionSpeed% of a tick of progress, and each whole tick of progress removes 1 from its remaining windup. At 50%, a windup of 2 takes 4 ticks; at 200% it takes 1.
     - Progress belongs to the intent: leftover partial progress is lost when it fires, so each use of an action takes the same time.
@@ -75,6 +87,8 @@ This will be fleshed out as I find words to describe the game.
 - Windup: How many ticks an intent takes to play out before it fires.
 - Cooldown: How many ticks after firing before an action can be used again.
 - Temporary value: A timed amount added on top of a state value's base, spent before the base and lost when it expires.
+- Stack: One unit of a status effect's intensity. Some statuses also spend stacks as their timer.
+- Cycle: A status effect's repeating trigger, firing every few ticks to apply its effects and shed stacks.
 - Ailment: A status effect that changes what an actor can do (halts progress or blocks actions), rather than only its stats.
 - Action speed: How fast an actor's intents wind up, as a percentage of normal.
 

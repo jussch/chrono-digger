@@ -249,7 +249,9 @@ namespace ChronoDigger.Combat {
 
         private void IncrementStatusEffects(int time) {
             foreach (var statusEffect in _state.StatusEffects) {
+                int stacks = statusEffect.Stacks;
                 statusEffect.Increment(time);
+                if (statusEffect.Stacks != stacks) statusEffect.ApplyToStatTable(Stats);
             }
         }
 

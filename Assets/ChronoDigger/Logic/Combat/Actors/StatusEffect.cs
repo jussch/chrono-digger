@@ -6,18 +6,18 @@ namespace ChronoDigger.Combat {
         // Saving this will probably need an id reference rather than the Actor itself.
         public Actor Source { get; }
         public Actor Target { get; private set; }
-        public int TimeAlive { get; private set; }
-        public int TimeTotal { get; private set; }
         public int Stacks { get; private set; }
-        
-        public int TimeLeft => TimeTotal - TimeAlive;
-        public int CurrentCycle => TimeAlive / Definition.CycleTime;
+        /// <summary>Only counts down for <see cref="StatusExpiry.Time"/>.</summary>
+        public int TimeLeft { get; private set; }
+        /// <summary>Only counts down for <see cref="StatusExpiry.MaxCycles"/>.</summary>
+        public int CyclesLeft { get; private set; }
+        /// <summary>Ticks since the last cycle. <see cref="Reload"/> keeps it, so reapplying doesn't delay the next cycle.</summary>
+        public int CycleProgress { get; private set; }
 
         public StatusEffect(StatusEffectDefinition definition, int stacks = 0, Actor source = null) {
             Definition = definition;
             Source = source;
-            TimeTotal = definition.BaseTime;
-            TimeAlive = 0;
+            Reload();
             AddStacks(stacks);
         }
 
@@ -32,12 +32,16 @@ namespace ChronoDigger.Combat {
         }
 
         public void Increment(int time) {
-            ProcessTime(time);
+            for (int tick = 0; tick < time; tick++) {
+                if (IsExpired) return;
+                ProcessTick();
+            }
         }
 
+        /// <summary>Restarts the duration (ticks or cycles) without touching stacks or cycle progress.</summary>
         public void Reload() {
-            TimeTotal = Definition.BaseTime;
-            TimeAlive = 0;
+            TimeLeft = Definition.Expiry == StatusExpiry.Time ? Definition.BaseTime : 0;
+            CyclesLeft = Definition.Expiry == StatusExpiry.MaxCycles ? Definition.BaseTime : 0;
         }
 
         public void ApplyToStatTable(StatTable<ActorStat> statTable) {
@@ -61,34 +65,43 @@ namespace ChronoDigger.Combat {
             statTable.Calculate();
         }
 
-        private void ProcessTime(int ticks) {
-            for (int tick = 0; tick < ticks; tick++) {
-                int currentCycle = CurrentCycle;
-                TimeAlive += 1;
-                if (currentCycle != CurrentCycle) ProcessCycles(CurrentCycle - currentCycle);
+        public bool IsExpired {
+            get {
+                switch (Definition.Expiry) {
+                    case StatusExpiry.Time: return TimeLeft <= 0;
+                    case StatusExpiry.MaxCycles: return CyclesLeft <= 0;
+                    case StatusExpiry.NoStacks: return Stacks <= 0;
+                    default: return false;
+                }
             }
         }
 
-        private void ProcessCycles(int cycles) {
-            if (Definition.CycleEffects == null || Definition.CycleEffects.Count == 0) return;
-            for (int i = 0; i < cycles; i++) {
+        private void ProcessTick() {
+            if (Definition.Expiry == StatusExpiry.Time) TimeLeft -= 1;
+            if (!Definition.HasCycles) return;
+
+            CycleProgress += 1;
+            if (CycleProgress < Definition.CycleTime) return;
+            CycleProgress = 0;
+            ProcessCycle();
+        }
+
+        private void ProcessCycle() {
+            if (Definition.CycleEffects.Count > 0) {
                 var context = GetEffectContext();
                 foreach (var cycleEffect in Definition.CycleEffects) {
                     cycleEffect.Apply(context);
                 }
-                
-                if (CycleStacksLost > 0) Stacks -= CycleStacksLost;
             }
+
+            Stacks = Math.Max(0, Stacks - Definition.CycleStacksLost);
+            if (Definition.Expiry == StatusExpiry.MaxCycles) CyclesLeft -= 1;
         }
 
         private StatTable<ItemStat> GetStatTable() => new StatTable<ItemStat>((Stat.Stacks, Stacks));
         private EffectContext GetEffectContext() => EffectContext.Create(
-            Source, 
-            Target, 
+            Source,
+            Target,
             Definition.CycleEffectParameters.Tabulate(null, GetStatTable()));
-
-        public bool IsExpired => ExpireOnNoStacks ? (Stacks <= 0) : (TimeLeft <= 0);
-        public bool ExpireOnNoStacks => Definition.ExpireOnNoStacks;
-        public int CycleStacksLost => Definition.CycleStacksLost;
     }
 }

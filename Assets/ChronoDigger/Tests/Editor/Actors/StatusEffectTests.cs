@@ -110,5 +110,107 @@ namespace ChronoDigger.Tests {
             effect.Increment(1);
             Assert.IsTrue(effect.IsExpired);
         }
+
+        private static StatusEffectDefinition Cycling(StatusExpiry expiry, int baseTime = 0, int cycleTime = 1, int stacksLost = 0) {
+            var definition = TestStats.StatusEffect();
+            definition.Expiry = expiry;
+            definition.BaseTime = baseTime;
+            definition.CycleTime = cycleTime;
+            definition.CycleStacksLost = stacksLost;
+            return definition;
+        }
+
+        [Test]
+        public void Increment_NoCycleEffects_StillLosesStacks() {
+            var effect = new StatusEffect(Cycling(StatusExpiry.NoStacks, stacksLost: 1), 3);
+
+            effect.Increment(1);
+
+            Assert.AreEqual(2, effect.Stacks);
+        }
+
+        [Test]
+        public void Increment_StacksLostExceedsStacks_ClampsAtZero() {
+            var effect = new StatusEffect(Cycling(StatusExpiry.NoStacks, stacksLost: 5), 3);
+
+            effect.Increment(1);
+
+            Assert.AreEqual(0, effect.Stacks);
+        }
+
+        [Test]
+        public void IsExpired_NoStacksExpiryAtZeroStacks_ReturnsTrue() {
+            var effect = new StatusEffect(Cycling(StatusExpiry.NoStacks, stacksLost: 1), 2);
+
+            effect.Increment(1);
+            Assert.IsFalse(effect.IsExpired);
+
+            effect.Increment(1);
+            Assert.IsTrue(effect.IsExpired);
+        }
+
+        [Test]
+        public void IsExpired_MaxCyclesAfterBaseTimeCycles_ReturnsTrue() {
+            var effect = new StatusEffect(Cycling(StatusExpiry.MaxCycles, baseTime: 3, cycleTime: 2));
+
+            effect.Increment(5);
+            Assert.IsFalse(effect.IsExpired);
+
+            effect.Increment(1);
+            Assert.IsTrue(effect.IsExpired);
+        }
+
+        [Test]
+        public void IsExpired_NeverExpiry_ReturnsFalse() {
+            var effect = new StatusEffect(Cycling(StatusExpiry.Never, stacksLost: 1), 1);
+
+            effect.Increment(100);
+
+            Assert.IsFalse(effect.IsExpired);
+        }
+
+        [Test]
+        public void Increment_CycleTimeZero_NeverCycles() {
+            var effect = new StatusEffect(Cycling(StatusExpiry.Never, cycleTime: 0, stacksLost: 1), 3);
+
+            effect.Increment(10);
+
+            Assert.AreEqual(3, effect.Stacks);
+        }
+
+        [Test]
+        public void Reload_MidCycle_KeepsCycleProgress() {
+            var effect = new StatusEffect(Cycling(StatusExpiry.MaxCycles, baseTime: 3, cycleTime: 3));
+            effect.Increment(2);
+
+            effect.Reload();
+
+            Assert.AreEqual(2, effect.CycleProgress);
+            Assert.AreEqual(3, effect.CyclesLeft);
+        }
+
+        [Test]
+        public void Reload_MaxCyclesReappliedEveryTwoTicks_StillCycles() {
+            var effect = new StatusEffect(Cycling(StatusExpiry.MaxCycles, baseTime: 3, cycleTime: 3, stacksLost: 1), 10);
+
+            for (int i = 0; i < 3; i++) {
+                effect.Increment(2);
+                effect.Reload();
+            }
+
+            Assert.AreEqual(8, effect.Stacks);
+        }
+
+        [Test]
+        public void Reload_MaxCyclesWithOneCycleLeft_SetsCyclesToBaseTime() {
+            var effect = new StatusEffect(Cycling(StatusExpiry.MaxCycles, baseTime: 3, cycleTime: 3), 5);
+            effect.Increment(6);
+
+            effect.AddStacks(5);
+            effect.Reload();
+
+            Assert.AreEqual(3, effect.CyclesLeft);
+            Assert.AreEqual(10, effect.Stacks);
+        }
     }
 }

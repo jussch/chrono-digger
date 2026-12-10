@@ -35,7 +35,8 @@ namespace ChronoDigger.Combat {
 
         public static readonly StatusEffectDefinition BurningState = new StatusEffectDefinition() {
             DisplayName = "Burning",
-            BaseTime = 9,
+            Expiry = StatusExpiry.MaxCycles,
+            BaseTime = 3,
             CycleTime = 3,
             CycleEffectParameters = new ParameterProfile()
                 .Add(DamageParam, 0).Add(DamageParam, (Stat.Stacks, 1)),
