@@ -59,12 +59,15 @@ namespace ChronoDigger.Cli {
         private TargetSelection ChooseTarget(Actor player, ActionSlot slot, out bool quit) {
             quit = false;
             var targets = ActionExecutor.ValidSelections(player, slot, _state);
-            if (targets.Count == 1) return targets[0];
+            // if (targets.Count == 1) return targets[0];
+            if (targets.Count == 1 && targets[0] is ActorSelection sel && sel.Actor == player) return targets[0];
+            
+            var context = new ActionContext(player, slot, _state);
 
             while (true) {
-                _out.WriteLine("Choose a target ('b' to go back):");
+                _out.WriteLine($"Choose a target for \"{slot.Definition.DisplayName}\" ('b' to go back):");
                 for (int i = 0; i < targets.Count; i++) {
-                    _out.WriteLine($"  {i + 1}) {DescribeTarget(targets[i])}");
+                    _out.WriteLine($"  {i + 1}) {DescribeTarget(targets[i], context)}");
                 }
 
                 string line = ReadLine("> ");
@@ -78,10 +81,10 @@ namespace ChronoDigger.Cli {
             }
         }
 
-        private string DescribeTarget(TargetSelection selection) {
+        private string DescribeTarget(TargetSelection selection, ActionContext context) {
             if (!(selection is ActorSelection actorSelection)) return ActorLabel.For(selection, _state);
             var target = actorSelection.Actor;
-            return $"{ActorLabel.For(target, _state)}  row {target.Position.Row}, {target.Health} HP";
+            return $"{ActorLabel.For(target, _state)}, {target.Health} HP - {context.Slot.GetEffectDescription(context, target)}";
         }
 
         private string DescribeSlot(Actor player, ActionSlot slot) {

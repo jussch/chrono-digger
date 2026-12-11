@@ -7,6 +7,27 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Assets/ChronoDigger/Logic/**/*.cs" />
+    <Compile Update="..\..\Assets\ChronoDigger\Logic\Combat\Actions\Targeting\Selection\ActorSelection.cs">
+      <Link>Combat\Actions\Targeting\Selection\ActorSelection.cs</Link>
+    </Compile>
+    <Compile Update="..\..\Assets\ChronoDigger\Logic\Combat\Actions\Targeting\Selection\AlignmentSelection.cs">
+      <Link>Combat\Actions\Targeting\Selection\AlignmentSelection.cs</Link>
+    </Compile>
+    <Compile Update="..\..\Assets\ChronoDigger\Logic\Combat\Actions\Targeting\Selection\TargetSelection.cs">
+      <Link>Combat\Actions\Targeting\Selection\TargetSelection.cs</Link>
+    </Compile>
+    <Compile Update="..\..\Assets\ChronoDigger\Logic\Combat\Actions\Targeting\Rules\SelfTargeting.cs">
+      <Link>Combat\Actions\Targeting\Rules\SelfTargeting.cs</Link>
+    </Compile>
+    <Compile Update="..\..\Assets\ChronoDigger\Logic\Combat\Actions\Targeting\Rules\AllActorsTargeting.cs">
+      <Link>Combat\Actions\Targeting\Rules\AllActorsTargeting.cs</Link>
+    </Compile>
+    <Compile Update="..\..\Assets\ChronoDigger\Logic\Combat\Actions\Targeting\Rules\SingleActorTargeting.cs">
+      <Link>Combat\Actions\Targeting\Rules\SingleActorTargeting.cs</Link>
+    </Compile>
+    <Compile Update="..\..\Assets\ChronoDigger\Logic\Combat\Actions\Targeting\TargetSelection.cs">
+      <Link>Combat\Actions\Targeting\TargetSelection.cs</Link>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../Packages/com.marple.core/Dotnet~/Core/Marple.Core.csproj" />

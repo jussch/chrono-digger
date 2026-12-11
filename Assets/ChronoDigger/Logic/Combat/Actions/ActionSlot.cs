@@ -27,6 +27,10 @@ namespace ChronoDigger.Combat {
             return string.Join("; ", Definition.Effects.Select(eff => eff.GetEffectText(EffectContext.Create(context.User, Definition, context.Parameters))));
         }
 
+        public string GetEffectDescription(ActionContext context, Actor target) {
+            return string.Join("; ", Definition.Effects.Select(eff => eff.GetEffectText(EffectContext.Create(context.User, target, Definition, context.Parameters))));
+        }
+
         /// <summary>Clamps at 0.</summary>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="amount"/> is negative.</exception>
         public void AdvanceCooldown(int amount) {
