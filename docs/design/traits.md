@@ -41,7 +41,7 @@ There may be other benefits to reaching certain levels of a specific Trait, such
     - Magic Attunement (Uncommon Sorcery) - Increases Wizardry by 1.
     - Aftershock (Rare Clobbering) - Passive: stunning an enemy will deal 4 damage to all enemies.
 
-## Working assumptions
+## Rulings
 Not final design, but code should be written to support these.
 - A trait listed without a number counts as 1. A trait's level in the TraitTable is the sum across all of the player's TCs.
 - The TraitTable can change during a run (gaining or losing TCs), and a TC's trait counts can scale with its level. Locking the table may turn out to be the better design, but code should handle both.
