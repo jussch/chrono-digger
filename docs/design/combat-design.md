@@ -43,8 +43,12 @@ The mechanical premise is that:
         - Never: doesn't end on its own.
     - Refreshing resets the remaining ticks or cycles to the base time. It sets them, it doesn't add to them, and it doesn't reset the cycle timer, so reapplying never delays the next cycle.
     - Example: Burning cycles every 3 ticks and expires after 3 cycles, dealing its stacks as damage each cycle. An enemy with Burning 5 and one cycle left that gains another 5 Burning takes 3 more hits of 10 damage, on the same cycle timing as before.
-    - Stacks used as time (Vulnerable, Weak, ailments) is a 1-tick cycle that loses 1 stack, with NoStacks expiry. It follows the duration rule above: the stack drops at the start of each tick, and the status is removed at the end of the tick it reaches 0.
+    - Stacks used as time (Vulnerable, Weak, ailments) is a 1-tick cycle that loses 1 stack, with NoStacks expiry.
     - When stacks change, stat modifiers scaled by stacks change with them.
+    - Countdown decides when a status counts down (its time, cycles and cycle stack loss) and when it is removed:
+        - Tick (the default, e.g. Vulnerable, Weak, Burning): follows the duration rule above. It counts down at the start of each tick and is removed at the end of the tick it runs out.
+        - ActorTurn (ailments and Slowed): takes effect immediately, counts down at the end of each of its actor's turns, and is removed right then. N stacks cover the actor's next N turns, whatever the turn order: a player's Dazed 1 on an enemy whose turn hasn't come yet in this tick costs that turn (so it can interrupt an action about to fire), and an enemy's Dazed 1 on a player who already acted costs the player's next turn.
+        - Why: under Tick, a status applied mid-tick also affects the rest of that tick. For stat statuses that's harmless, but for behaviour it meant the player's Dazed 1 cost an enemy two turns while an enemy's Dazed 1 cost the player one.
 - Status Ailments: Status Effects can apply a range of ailments that change actor behavior. Here is a working list of possible effects I'm shooting for.
     - Dazed: No intent progress.
     - Frozen: No intent progress, cooldown progress or regen progress.
@@ -63,7 +67,9 @@ The mechanical premise is that:
     - Status durations keep counting down under every ailment, so a Frozen actor still thaws.
     - A player who can declare nothing (e.g. Stunned) isn't prompted and waits, like any player with no usable action.
     - The ailments above map to: Dazed = HaltIntent; Frozen = HaltIntent + HaltCooldowns + HaltRegen; Stunned = BlockAll; Severed = HaltCooldowns; Blinded = BlockActorTargeted (no range limit for now); Silenced = BlockSpells; Disarmed = BlockEquipment.
-    - Ailments use stacks as time, like Vulnerable and Weak. Applying more adds stacks.
+    - Ailments use stacks as time, like Vulnerable and Weak, with ActorTurn countdown. Applying more adds stacks.
+    - HaltRegen still pauses that tick's regen when its last stack is used up during the actor's turn.
+    - Stunned 1 applied before the target's turn clears its intent and costs that turn. The target can declare again at the end of the tick.
 - Action speed: the ActionSpeed stat (100% by default) scales windup progress.
     - Each tick an intent gains ActionSpeed% of a tick of progress, and each whole tick of progress removes 1 from its remaining windup. At 50%, a windup of 2 takes 4 ticks; at 200% it takes 1.
     - Progress belongs to the intent: leftover partial progress is lost when it fires, so each use of an action takes the same time.
@@ -72,7 +78,7 @@ The mechanical premise is that:
     - Damage: reported after resistances and block, with the amount block absorbed, the health lost, whether it killed, and the damage info. The damage info names the actor who dealt it and the effect source (the action or status effect that dealt it).
     - Regen: health or mana gained from a regen cycle, after the max cap. Nothing is reported when nothing is gained.
     - Status effect cycled: a cycle fired that has cycle effects, reported before those effects resolve. A status with no cycle effects (e.g. stacks used as time) doesn't report its cycles.
-    - Status effect expired: reported when the status is removed at the end of the tick it ran out.
+    - Status effect expired: reported when the status is removed: at the end of the tick it ran out (Tick countdown), or at the end of the actor's turn (ActorTurn countdown).
     - Logs from the start of a tick (cycles and their damage) come after the tick has started, so they belong to the new tick.
 
 ## Visual

@@ -50,7 +50,7 @@ namespace ChronoDigger.Combat {
             StacksMultiplyModifiers = false,
             StatModifiers = new() {
                 (Stat.OutgoingDamage, AmountModifier.Stacking(0.25)),
-                (Stat.PhysicalAmplification, AmountModifier.Stacking(1.6)),
+                (Stat.PhysicalAmplification, AmountModifier.Stacking(0.6)),
             },
         }.SetToStacksAsTime();
 
@@ -68,6 +68,7 @@ namespace ChronoDigger.Combat {
         public static readonly StatusEffectDefinition SlowedState = new StatusEffectDefinition() {
             DisplayName = "Slowed",
             BaseTime = 0,
+            Countdown = StatusCountdown.ActorTurn,
             StatModifiers = new List<StatModifier<ActorStat>> {
                 StatModifier<ActorStat>.Create(Stat.ActionSpeed, AmountModifier.Stacking(-0.5))
             },
@@ -78,7 +79,7 @@ namespace ChronoDigger.Combat {
         };
 
         private static StatusEffectDefinition Ailment(string name, StatusFlags flags) => new StatusEffectDefinition {
-            DisplayName = name, BaseTime = 0, Flags = flags,
+            DisplayName = name, BaseTime = 0, Flags = flags, Countdown = StatusCountdown.ActorTurn,
         }.SetToStacksAsTime();
 
         /**

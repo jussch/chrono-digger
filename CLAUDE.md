@@ -45,6 +45,7 @@ Run the tests after every change. Marple.Core can also be tested on its own from
 - Each class does what its name says and no more. Keep public APIs small. Readability over cleverness.
 - Keep **authored data** (definitions, profiles; future assets) separate from **runtime data** (e.g. `StatTable`). Runtime classes never write back to authored data.
 - Use one class per file. Folders can group files more finely than namespaces do.
+- Enums: an enum that exists to type one class's field goes at the top level of that class's file, below the class, even if other code reads that field (e.g. `StatusExpiry` in `StatusEffectDefinition.cs`). An enum that several unrelated systems use as their own vocabulary, in parameters or APIs, gets its own file (e.g. `StatusFlags`). Don't nest enums inside classes.
 - Keep namespaces shallow: `ChronoDigger` plus one layer (`ChronoDigger.Combat`, `ChronoDigger.Tests`). Go deeper only when complexity actually calls for it, not just to separate things.
 - Keep comments few. In game code, write a `///` doc comment only when a member's behaviour, constraints or exceptions aren't obvious from its name, and never one that just repeats the name. Marple.Core is a shared library, so document its public API more fully.
 - Everything public is PascalCase: types, methods, properties and fields. Private fields are `_camelCase`.

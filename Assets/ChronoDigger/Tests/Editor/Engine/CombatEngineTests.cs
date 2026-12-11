@@ -286,8 +286,45 @@ namespace ChronoDigger.Tests {
             IncrementSteps(engine, 4); // Tick 1: start, player, enemy, end.
             Assert.IsFalse(engine.State.IsAwaitingPlayerInput);
 
-            IncrementSteps(engine, 4); // Tick 2: the block expires at its end.
+            IncrementSteps(engine, 4); // Tick 2: the block is used up on the player's turn.
             Assert.IsTrue(engine.State.IsAwaitingPlayerInput);
+        }
+
+        [Test]
+        public void IncrementOneStep_EnemyDazedBeforeItsTurn_LosesOnlyThatTurn() {
+            var player = Player();
+            var enemy = Enemy(SelfAction(windup: 3));
+            var engine = Engine(player, enemy);
+            DeclareSelf(enemy, engine);
+
+            IncrementSteps(engine, 2); // Tick 1: start, player.
+            enemy.AddStatusEffect(new StatusEffect(TestStats.Ailment(StatusFlags.HaltIntent), 1, player));
+            IncrementSteps(engine, 2); // Enemy (halted), end.
+            Assert.AreEqual(3, enemy.CurrentIntent.TimeRemaining);
+            Assert.AreEqual(0, enemy.StatusEffects.Count);
+
+            IncrementSteps(engine, 4); // Tick 2.
+            Assert.AreEqual(2, enemy.CurrentIntent.TimeRemaining);
+        }
+
+        [Test]
+        public void IncrementOneStep_PlayerDazedAfterTheirTurn_LosesOnlyNextTurn() {
+            var player = Player(SelfAction(windup: 3));
+            var enemy = Enemy();
+            var engine = Engine(player, enemy);
+            DeclareSelf(player, engine);
+
+            IncrementSteps(engine, 2); // Tick 1: start, player.
+            player.AddStatusEffect(new StatusEffect(TestStats.Ailment(StatusFlags.HaltIntent), 1, enemy));
+            IncrementSteps(engine, 2); // Enemy, end.
+            Assert.AreEqual(2, player.CurrentIntent.TimeRemaining);
+
+            IncrementSteps(engine, 4); // Tick 2: player halted.
+            Assert.AreEqual(2, player.CurrentIntent.TimeRemaining);
+            Assert.AreEqual(0, player.StatusEffects.Count);
+
+            IncrementSteps(engine, 4); // Tick 3.
+            Assert.AreEqual(1, player.CurrentIntent.TimeRemaining);
         }
     }
 }

@@ -135,6 +135,41 @@ namespace ChronoDigger.Tests {
         }
 
         [Test]
+        public void Increment_ActorTurnAilmentOnLastStack_RemovedDuringTurn() {
+            Afflict(_player, StatusFlags.HaltIntent, stacks: 1);
+
+            _player.StartStep();
+            Assert.IsTrue(_player.HasStatus(StatusFlags.HaltIntent));
+            _player.Increment(1);
+
+            Assert.IsFalse(_player.HasStatus(StatusFlags.HaltIntent));
+        }
+
+        [Test]
+        public void Tick_TickCountdownAilment_ActiveThroughTickItReachesZero() {
+            _player.AddStatusEffect(new StatusEffect(TestStats.Ailment(StatusFlags.HaltIntent, StatusCountdown.Tick), 1));
+
+            _player.StartStep();
+            _player.Increment(1);
+            Assert.IsTrue(_player.HasStatus(StatusFlags.HaltIntent));
+            _player.EndStep();
+
+            Assert.IsFalse(_player.HasStatus(StatusFlags.HaltIntent));
+        }
+
+        [Test]
+        public void Tick_BlockAllOneStack_ClearsIntentAndUnblocksAfterTurn() {
+            Declare(_player);
+            var action = _player.Actions.First.Definition;
+            Afflict(_player, StatusFlags.BlockAll, stacks: 1);
+            Assert.IsNull(_player.CurrentIntent);
+
+            Tick(_player);
+
+            Assert.IsFalse(_player.IsActionBlocked(action));
+        }
+
+        [Test]
         public void Increment_HalfSpeed_WindupTakesTwiceAsLong() {
             var actor = ActorWith((Stat.ActionSpeed, 50));
             var intent = Declare(actor, windup: 2);

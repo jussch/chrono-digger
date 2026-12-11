@@ -18,6 +18,7 @@ namespace ChronoDigger.Combat {
         public event Action<CombatLog> Logged;
 
         private ActorState _state;
+        private bool _regenHaltedThisTurn;
 
         public int Health => _state.Health;
         public int Mana => _state.Mana;
@@ -81,12 +82,13 @@ namespace ChronoDigger.Combat {
             Controller.Bind(this);
         }
 
-        /// <summary>Counts down temporary values and status effects. Anything that reaches 0 stays active for this tick and is removed in <see cref="EndStep"/>.</summary>
+        /// <summary>Counts down temporary values and <see cref="StatusCountdown.Tick"/> status effects. Anything that reaches 0 stays active for this tick and is removed in <see cref="EndStep"/>.</summary>
         public void StartStep() {
             _state.Increment(1);
-            IncrementStatusEffects(1);
+            IncrementStatusEffects(StatusCountdown.Tick, 1);
         }
 
+        /// <summary>The actor's turn. Ends by counting down <see cref="StatusCountdown.ActorTurn"/> status effects and removing any that expire.</summary>
         public void Increment(int time) {
             if (!HasStatus(StatusFlags.HaltCooldowns)) {
                 foreach (var slot in Actions.Slots) {
@@ -96,13 +98,19 @@ namespace ChronoDigger.Combat {
             if (!HasStatus(StatusFlags.HaltIntent)) {
                 CurrentIntent?.Increment(time, Stats.Get(Stat.ActionSpeed).AsPercent());
             }
+
+            // Regen runs in EndStep, after an ailment used up this turn is already gone.
+            _regenHaltedThisTurn = HasStatus(StatusFlags.HaltRegen);
+            IncrementStatusEffects(StatusCountdown.ActorTurn, time);
+            RemoveExpiredStatusEffects(StatusCountdown.ActorTurn);
         }
 
         public void EndStep() {
             // Checked before removal: an ailment is still active during the tick it expires.
-            bool regenHalted = HasStatus(StatusFlags.HaltRegen);
+            bool regenHalted = _regenHaltedThisTurn || HasStatus(StatusFlags.HaltRegen);
+            _regenHaltedThisTurn = false;
             _state.RemoveExpired();
-            RemoveExpiredStatusEffects();
+            RemoveExpiredStatusEffects(StatusCountdown.Tick);
             if (!regenHalted) IncrementRegen(1);
         }
 
@@ -263,16 +271,20 @@ namespace ChronoDigger.Combat {
             statusEffect.RemoveFromStatTable(Stats);
         }
 
-        private void IncrementStatusEffects(int time) {
+        private void IncrementStatusEffects(StatusCountdown countdown, int time) {
             foreach (var statusEffect in _state.StatusEffects) {
+                if (statusEffect.Definition.Countdown != countdown) continue;
                 int stacks = statusEffect.Stacks;
                 statusEffect.Increment(time);
                 if (statusEffect.Stacks != stacks) statusEffect.ApplyToStatTable(Stats);
             }
         }
 
-        private void RemoveExpiredStatusEffects() {
-            foreach (var statusEffect in _state.StatusEffects.Where(effect => effect.IsExpired).ToList()) {
+        private void RemoveExpiredStatusEffects(StatusCountdown countdown) {
+            var expired = _state.StatusEffects
+                .Where(effect => effect.Definition.Countdown == countdown && effect.IsExpired)
+                .ToList();
+            foreach (var statusEffect in expired) {
                 RemoveStatusEffect(statusEffect);
                 Log(new StatusEffectExpiredLog(this, statusEffect));
             }
