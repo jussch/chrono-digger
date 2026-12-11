@@ -49,8 +49,8 @@ namespace ChronoDigger.Combat {
             DisplayName = "Empowered",
             StacksMultiplyModifiers = false,
             StatModifiers = new() {
-                (Stat.OutgoingDamage, 1.25),
-                (Stat.PhysicalAmplification, 1.6),
+                (Stat.OutgoingDamage, AmountModifier.Stacking(0.25)),
+                (Stat.PhysicalAmplification, AmountModifier.Stacking(1.6)),
             },
         }.SetToStacksAsTime();
 
