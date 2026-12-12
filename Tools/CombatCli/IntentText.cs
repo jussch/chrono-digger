@@ -7,7 +7,7 @@ namespace ChronoDigger.Cli {
     /// </summary>
     public static class IntentText {
         public static string For(Intent intent, CombatState state) {
-            string pips = CliUtils.Pips(intent.Windup, intent.TimeRemaining);
+            string pips = CliUtils.PipsPartial(intent.Windup, intent.TimeRemaining, intent.GetActionSpeed(), intent.PartialWindup);
             var definition = intent.Slot.Definition;
             if (state.IsPlayer(intent.Owner)) return $"{pips} {definition.DisplayName}";
 

@@ -14,6 +14,7 @@ namespace ChronoDigger.Combat {
         private Amount _progress;
 
         public bool IsReady => TimeRemaining == 0;
+        public Amount PartialWindup => _progress;
 
         public Intent(Actor owner, ActionSlot slot, TargetSelection targets, int timeRemaining) {
             Owner = owner;
@@ -45,5 +46,7 @@ namespace ChronoDigger.Combat {
             if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount), amount, "Must not be negative.");
             TimeRemaining = Math.Min(TimeRemaining + amount, Windup);
         }
+
+        public Amount GetActionSpeed() => Owner.Stats.GetValue(Stat.ActionSpeed);
     }
 }
