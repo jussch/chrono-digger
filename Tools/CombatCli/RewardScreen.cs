@@ -29,6 +29,7 @@ namespace ChronoDigger.Cli {
             }
 
             while (true) {
+                _out.WriteLine($"Player Stats:\n{player.CreateStatTable().PrintStats()}");
                 _out.WriteLine("Rewards: choose a trait upgrade:");
                 for (int i = 0; i < offer.Count; i++) {
                     _out.WriteLine($"  {i + 1}) {Describe(player, offer[i])}");

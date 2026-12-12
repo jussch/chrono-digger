@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Marple.Core;
 using ChronoDigger.Utils;
 
@@ -61,6 +62,13 @@ namespace ChronoDigger.Combat {
                     if (Contains(target)) Get(target).Remove(source, d);
                 }
             }
+        }
+
+        public string PrintStats() {
+            var defs = Definitions.ToList();
+            var defsWidth = defs.Max(de => de.DisplayName.Length);
+            defs.Sort((def1, def2) => string.CompareOrdinal(def1.DisplayName, def2.DisplayName));
+            return string.Join("\n", defs.Select(def => $"  {def.DisplayName.PadLeft(defsWidth)}: {GetValue(def)}"));
         }
     }
 }

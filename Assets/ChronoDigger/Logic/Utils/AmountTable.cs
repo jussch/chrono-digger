@@ -12,8 +12,8 @@ namespace ChronoDigger.Utils {
     public abstract class AmountTable<TDefinition> : IPassiveObservable where TDefinition : class  {
         private Dictionary<TDefinition, ModifiableAmount> _amounts = new Dictionary<TDefinition, ModifiableAmount>();
 
-        protected IEnumerable<TDefinition> Definitions => _amounts.Keys;
-        protected IEnumerable<ModifiableAmount> ModifiableAmounts => _amounts.Values;
+        public IEnumerable<TDefinition> Definitions => _amounts.Keys;
+        public IEnumerable<ModifiableAmount> ModifiableAmounts => _amounts.Values;
 
         protected abstract double DefaultValue(TDefinition definition);
 
