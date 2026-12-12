@@ -5,32 +5,32 @@ using NUnit.Framework;
 namespace ChronoDigger.Tests {
     public class TraitUpgradeGranterTests {
         [Test]
-        public void Grant_NotOwned_AddsAtLevelOne() {
+        public void Grant_NotOwned_AddsAtFirstRank() {
             var player = TraitTestHelpers.CreatePlayer();
-            var definition = TestStats.TraitUpgrade(maxLevel: 3);
+            var definition = TestStats.TraitUpgrade(maxRanks: 3);
 
             var upgrade = TraitUpgradeGranter.Grant(player, definition, new Random(1));
 
             CollectionAssert.AreEqual(new[] { upgrade }, player.TraitUpgrades);
-            Assert.AreEqual(1, upgrade.Level);
+            Assert.AreEqual(0, upgrade.Level);
         }
 
         [Test]
         public void Grant_Owned_LevelsUpExisting() {
             var player = TraitTestHelpers.CreatePlayer();
-            var definition = TestStats.TraitUpgrade(maxLevel: 3);
+            var definition = TestStats.TraitUpgrade(maxRanks: 3);
             TraitUpgradeGranter.Grant(player, definition, new Random(1));
 
             var upgrade = TraitUpgradeGranter.Grant(player, definition, new Random(1));
 
             Assert.AreEqual(1, player.TraitUpgrades.Count);
-            Assert.AreEqual(2, upgrade.Level);
+            Assert.AreEqual(1, upgrade.Level);
         }
 
         [Test]
-        public void Grant_AtMaxLevel_Throws() {
+        public void Grant_AtMaxRanks_Throws() {
             var player = TraitTestHelpers.CreatePlayer();
-            var definition = TestStats.TraitUpgrade(maxLevel: 1);
+            var definition = TestStats.TraitUpgrade(maxRanks: 1);
             TraitUpgradeGranter.Grant(player, definition, new Random(1));
 
             Assert.Throws<InvalidOperationException>(() => TraitUpgradeGranter.Grant(player, definition, new Random(1)));
@@ -40,7 +40,7 @@ namespace ChronoDigger.Tests {
         public void Grant_OneOffEffect_RunsOncePerGain() {
             var player = TraitTestHelpers.CreatePlayer();
             var effect = new TraitTestHelpers.CountingEffect();
-            var definition = TestStats.TraitUpgrade(maxLevel: 0, effects: effect);
+            var definition = TestStats.TraitUpgrade(maxRanks: 0, effects: effect);
 
             TraitUpgradeGranter.Grant(player, definition, new Random(1));
             TraitUpgradeGranter.Grant(player, definition, new Random(1));

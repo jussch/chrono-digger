@@ -15,31 +15,33 @@ namespace ChronoDigger.Tests {
             => new StatUpgradeEffect { Stat = _health, Modifier = AmountModifier.Raw(1), Count = count };
 
         [Test]
-        public void Create_NewInstance_StartsAtLevelOne() {
-            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(maxLevel: 3));
+        public void Create_NewInstance_StartsAtLevelZeroShownAsOne() {
+            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(maxRanks: 3));
 
-            Assert.AreEqual(1, upgrade.Level);
-            Assert.IsFalse(upgrade.IsMaxLevel);
+            Assert.AreEqual(0, upgrade.Level);
+            Assert.AreEqual(1, upgrade.DisplayLevel);
+            Assert.IsFalse(upgrade.IsMaxRank);
         }
 
         [Test]
-        public void LevelUp_PastMaxLevel_StopsAtMax() {
-            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(maxLevel: 3));
+        public void LevelUp_PastMaxRanks_StopsAtLastRank() {
+            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(maxRanks: 3));
 
             upgrade.LevelUp(5);
 
-            Assert.AreEqual(3, upgrade.Level);
-            Assert.IsTrue(upgrade.IsMaxLevel);
+            Assert.AreEqual(2, upgrade.Level);
+            Assert.AreEqual(3, upgrade.DisplayLevel);
+            Assert.IsTrue(upgrade.IsMaxRank);
         }
 
         [Test]
-        public void LevelUp_NoMaxLevel_KeepsLeveling() {
-            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(maxLevel: 0));
+        public void LevelUp_NoMaxRanks_KeepsLeveling() {
+            var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(maxRanks: 0));
 
             upgrade.LevelUp(5);
 
-            Assert.AreEqual(6, upgrade.Level);
-            Assert.IsFalse(upgrade.IsMaxLevel);
+            Assert.AreEqual(5, upgrade.Level);
+            Assert.IsFalse(upgrade.IsMaxRank);
         }
 
         [Test]
@@ -55,7 +57,7 @@ namespace ChronoDigger.Tests {
         [Test]
         public void ApplyStats_LevelScaledParameter_ScalesWithLevel() {
             var bonus = TestStats.Parameter("Bonus");
-            var parameters = ParameterProfile.LevelBonusProfile(bonus, 0, 5);
+            var parameters = ParameterProfile.LevelBonusProfile(bonus, 5, 5);
             var upgrade = TraitUpgradeInstance.Create(TestStats.TraitUpgrade(3, parameters, HealthEffect(bonus)));
             upgrade.LevelUp();
             var stats = new StatTable<ActorStat>();

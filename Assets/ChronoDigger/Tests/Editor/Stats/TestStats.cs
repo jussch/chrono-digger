@@ -72,10 +72,10 @@ namespace ChronoDigger.Tests {
 
         public static TraitDefinition Trait(string name) => new TraitDefinition { DisplayName = name };
 
-        public static TraitUpgradeDefinition TraitUpgrade(int maxLevel = 1, ParameterProfile parameters = null,
+        public static TraitUpgradeDefinition TraitUpgrade(int maxRanks = 1, ParameterProfile parameters = null,
                 params UpgradeEffect[] effects) {
             return new TraitUpgradeDefinition {
-                DisplayName = "Test Upgrade", MaxLevel = maxLevel,
+                DisplayName = "Test Upgrade", MaxRanks = maxRanks,
                 ParameterProfile = parameters ?? new ParameterProfile(),
                 Effects = new List<UpgradeEffect>(effects),
             };

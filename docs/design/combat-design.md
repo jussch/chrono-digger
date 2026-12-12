@@ -137,6 +137,16 @@ Shared by temporary values and status effects (Tick countdown).
 - Status effect expired: reported when the status is removed: at the end of the tick it ran out (Tick countdown), or at the end of the actor's turn (ActorTurn countdown).
 - Logs from the start of a tick (cycles and their damage) come after the tick has started, so they belong to the new tick.
 
+### Levels
+
+Spells, equipment, enemies and trait upgrades each have a level, fed into their profiles as `ItemLevel`.
+
+**Rulings**
+- Level 0 is the base. Everything starts at level 0, and leveling up only adds growth on top.
+- Profiles carry their own base value: `ParameterProfile` entries have a base value, and `StatModifierProfile` entries have a base modifier. Level-scaled modifiers are folded into that base, so "+2 Wizardry, +2 per level" gives +2 at level 0.
+    - **Why:** Starting at level 1 and scaling by `(Level - 1)`, or scaling stat modifiers by `(Level + 1)`, were both rejected. The offset would be hidden in the math, and `StatModifierProfile` also scales by other item stats (e.g. `Variance`), which an offset would distort.
+- Players see `Level + 1` (`DisplayLevel`), so the base reads as level 1. Only display code adds the 1.
+
 ## Visual
 
 While visuals will get more fleshed out as we implement Unity, here are some mechanical details of how the visual plays out:

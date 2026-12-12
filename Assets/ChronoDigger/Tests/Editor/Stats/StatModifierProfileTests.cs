@@ -84,5 +84,47 @@ namespace ChronoDigger.Tests {
             Assert.AreEqual((Amount)16, actor.GetValue(_attack));
             Assert.AreEqual((Amount)1, actor.GetValue(_defence));
         }
+
+        [Test]
+        public void Apply_BaseOnlyAtLevelZero_AppliesBase() {
+            var profile = new StatModifierProfile<ItemStat, ActorStat>().Add(_attack, 2, PerPoint(_level, 2));
+            var actor = new StatTable<ActorStat>();
+            var item = new StatTable<ItemStat>(TestStats.ItemProfile((_level, 0)));
+
+            profile.Apply(actor, item, new Source());
+
+            Assert.AreEqual((Amount)12, actor.GetValue(_attack));
+        }
+
+        [Test]
+        public void Apply_BaseAndItemLevel_CombinesIntoOneModifier() {
+            var profile = new StatModifierProfile<ItemStat, ActorStat>().Add(_attack, 2, PerPoint(_level, 2));
+            var actor = new StatTable<ActorStat>();
+            var item = new StatTable<ItemStat>(TestStats.ItemProfile((_level, 3)));
+
+            profile.Apply(actor, item, new Source());
+
+            Assert.AreEqual((Amount)18, actor.GetValue(_attack));
+            Assert.AreEqual(1, actor.Get(_attack).Modifiers.Count);
+        }
+
+        [Test]
+        public void Add_NumberBase_StoredAsRawModifier() {
+            var profile = new StatModifierProfile<ItemStat, ActorStat>().Add(_attack, 2);
+
+            Assert.AreEqual(AmountModifier.Raw(2), profile.Entries[0].Base);
+        }
+
+        [Test]
+        public void Apply_NoBaseMultiplicativeModifier_KeepsItsType() {
+            var multiply = new StatModifier<ItemStat> { Stat = _level, Modifier = AmountModifier.Diminishing(0.5) };
+            var profile = new StatModifierProfile<ItemStat, ActorStat>().Add(_attack, multiply);
+            var actor = new StatTable<ActorStat>();
+            var item = new StatTable<ItemStat>(TestStats.ItemProfile((_level, 1)));
+
+            profile.Apply(actor, item, new Source());
+
+            Assert.AreEqual((Amount)15, actor.GetValue(_attack));
+        }
     }
 }

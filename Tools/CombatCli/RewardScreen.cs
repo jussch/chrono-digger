@@ -47,7 +47,7 @@ namespace ChronoDigger.Cli {
 
                 if (int.TryParse(line, out int number) && number >= 1 && number <= offer.Count) {
                     var upgrade = TraitUpgradeGranter.Grant(player, offer[number - 1], random);
-                    _out.WriteLine($"Gained {upgrade.DisplayName} (level {upgrade.Level}): {upgrade.GetEffectText(player)}");
+                    _out.WriteLine($"Gained {upgrade.DisplayName} (level {upgrade.DisplayLevel}): {upgrade.GetEffectText(player)}");
                     return true;
                 }
                 _out.WriteLine("Enter an upgrade number or 'q' to quit.");
@@ -60,7 +60,7 @@ namespace ChronoDigger.Cli {
             var candidates = SampleTraitData.Upgrades
                 .Where(definition => {
                     var owned = Owned(player, definition);
-                    return owned == null || !owned.IsMaxLevel;
+                    return owned == null || !owned.IsMaxRank;
                 })
                 .ToList();
 
@@ -77,11 +77,11 @@ namespace ChronoDigger.Cli {
         private static string Describe(Player player, TraitUpgradeDefinition definition) {
             var owned = Owned(player, definition);
             var preview = TraitUpgradeInstance.Create(definition);
-            if (owned != null) preview.LevelUp(owned.Level);
+            if (owned != null) preview.LevelUp(owned.Level + 1);
 
             string traits = string.Join("/", definition.Traits.Select(trait => trait.DisplayName));
-            string maxLevel = definition.HasMaxLevel ? $"/{definition.MaxLevel}" : "";
-            return $"{definition.DisplayName,-18} ({definition.Rarity} {traits}, level {preview.Level}{maxLevel})  " +
+            string maxRanks = definition.HasMaxRanks ? $"/{definition.MaxRanks}" : "";
+            return $"{definition.DisplayName,-18} ({definition.Rarity} {traits}, level {preview.DisplayLevel}{maxRanks})  " +
                 preview.GetEffectText(player);
         }
 

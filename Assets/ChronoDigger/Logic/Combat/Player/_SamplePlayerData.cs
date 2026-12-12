@@ -29,7 +29,7 @@ namespace ChronoDigger.Combat {
         public static readonly EquipmentDefinition Staff = new EquipmentDefinition {
             DisplayName = "Staff",
             StatModifiers = new StatModifierProfile<ItemStat, ActorStat>()
-                .Add(Stat.Wizardry, (Stat.ItemLevel, 2)),
+                .Add(Stat.Wizardry, 2, (Stat.ItemLevel, 2)),
             ProvidedActions = new ActionProvider { },
             Traits = new List<TraitEntry> { SampleTraitData.Sorcery },
         };

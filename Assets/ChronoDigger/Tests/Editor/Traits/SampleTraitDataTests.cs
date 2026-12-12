@@ -18,7 +18,7 @@ namespace ChronoDigger.Tests {
         public void Upgrades_GrantedRepeatedly_DoNotThrow() {
             foreach (var upgrade in SampleTraitData.Upgrades) {
                 var player = SamplePlayerData.CreatePlayer();
-                int times = upgrade.HasMaxLevel ? upgrade.MaxLevel : 3;
+                int times = upgrade.HasMaxRanks ? upgrade.MaxRanks : 3;
 
                 Assert.DoesNotThrow(() => {
                     for (int i = 0; i < times; i++) TraitUpgradeGranter.Grant(player, upgrade, new Random(1));

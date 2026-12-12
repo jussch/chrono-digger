@@ -8,10 +8,11 @@ namespace ChronoDigger.Combat {
         public SlotState SlotState;
 
         public int Level => SlotState.Level;
-        public bool IsMaxLevel => Definition.HasMaxLevel && Level >= Definition.MaxLevel;
+        public int DisplayLevel => SlotState.DisplayLevel;
+        public bool IsMaxRank => Definition.HasMaxRanks && DisplayLevel >= Definition.MaxRanks;
 
         public override void Initialize() {
-            SlotState.Level = 1;
+
         }
 
         public void ApplyStats(Player player, StatTable<ActorStat> stats) {
@@ -39,9 +40,9 @@ namespace ChronoDigger.Combat {
             new UpgradeContext(player, Definition.ParameterProfile.Tabulate(stats, SlotState.BuildStatTable()), this);
 
         // ILevelable
-        /// <summary>Stops at the definition's max level, if it has one.</summary>
+        /// <summary>Stops at the definition's max ranks, if it has them.</summary>
         public void LevelUp(int times = 1) {
-            if (Definition.HasMaxLevel) times = Math.Min(times, Definition.MaxLevel - Level);
+            if (Definition.HasMaxRanks) times = Math.Min(times, Definition.MaxRanks - DisplayLevel);
             if (times > 0) SlotState.LevelUp(times);
         }
     }

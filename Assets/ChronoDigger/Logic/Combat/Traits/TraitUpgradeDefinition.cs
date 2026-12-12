@@ -10,7 +10,7 @@ namespace ChronoDigger.Combat {
         /// <summary>One trait, or two for a duo upgrade.</summary>
         public List<TraitDefinition> Traits = new List<TraitDefinition>();
         public TraitRarity Rarity;
-        public int MaxLevel = 1;
+        public int MaxRanks = 1;
 
         /// <summary>Tabulated with the upgrade's level as <see cref="Stat.ItemLevel"/>.</summary>
         public ParameterProfile ParameterProfile = new ParameterProfile();
@@ -18,6 +18,6 @@ namespace ChronoDigger.Combat {
         // [SerializeReference] in Unity, so subclasses can be picked in the inspector.
         public List<UpgradeEffect> Effects = new List<UpgradeEffect>();
 
-        public bool HasMaxLevel => MaxLevel > 0;
+        public bool HasMaxRanks => MaxRanks > 0;
     }
 }

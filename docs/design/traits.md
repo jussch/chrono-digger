@@ -52,7 +52,8 @@ Not final design, but code should be written to support these.
     - The weighting formula is undecided and should be easy to customize.
     - The same Trait Upgrade never appears more than once in a single offer.
 - Duo-trait upgrades exist. One is only available when the player meets its rarity break point in *both* traits.
-- Trait Upgrades have a max level, and each defines its own per-level scaling.
+- Trait Upgrades have max ranks (`MaxRanks`: how many times the upgrade can be taken, 0 for unlimited), and each defines its own per-level scaling.
+    - Upgrades follow the shared [level rulings](combat-design.md#levels): taken once is internal level 0, shown as level 1, so the profile's base value is the first-rank effect.
 
 ## Out of scope for now
 - Triggered passives (e.g. Aftershock). Start with stat-buff upgrades.
@@ -65,4 +66,4 @@ Not final design, but code should be written to support these.
 - An effect has two hooks:
     - `ApplyStats` runs every time the player's stats are built (e.g. +5 Max Health), so it must give the same result each time.
     - `OnGained` runs once each time the upgrade is gained, when first taken and on each level up (e.g. level up a random spell).
-    - Gaining goes through `TraitUpgradeGranter.Grant`, which throws if the upgrade is already at its max level.
+    - Gaining goes through `TraitUpgradeGranter.Grant`, which throws if the upgrade is already at its max ranks.
